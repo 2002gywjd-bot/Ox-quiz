@@ -533,6 +533,7 @@
     const s = curStage();
     if (!s) return;
     const revealed = H.phase === 'reveal';
+    $('.stage-panel').classList.toggle('reveal', revealed);
     $('#h-no').textContent = H.idx + 1;
     $('#h-title').textContent = s.title;
     $('#h-goal').textContent = s.goal;

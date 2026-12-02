@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1c2a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231c2a4a'/%3E%3Ccircle cx='50' cy='44' r='20' fill='%23ffd9c0'/%3E%3Cpath d='M22 86c4-18 15-26 28-26s24 8 28 26z' fill='%234a63c8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -95,6 +95,16 @@
       </div>
 
       <div class="choice-zone" id="h-choice-zone"></div>
+
+      <div class="extra-zone">
+        <div class="extra-head">
+          <h3>학생들이 직접 쓴 생각</h3>
+          <span class="count-pill" id="h-extra-n">0</span>
+        </div>
+        <div class="extras" id="h-extras">
+          <p class="empty">학생들이 직접 쓴 생각이 여기에 올라와요.</p>
+        </div>
+      </div>
     </section>
 
     <aside class="side">
@@ -119,16 +129,6 @@
           <span class="tally-total"><b id="h-total">0</b>명 응답</span>
         </div>
         <ul class="bars" id="h-bars"></ul>
-      </div>
-
-      <div class="card extra-card">
-        <div class="card-top">
-          <h3>기타 응답</h3>
-          <span class="count-pill" id="h-extra-n">0</span>
-        </div>
-        <div class="extras" id="h-extras">
-          <p class="empty">학생들이 직접 쓴 생각이 여기에 올라와요.</p>
-        </div>
       </div>
     </aside>
   </main>
@@ -325,6 +325,15 @@
 <div class="fatal" id="fatal" hidden></div>
 
 <script>
+  window.__ERRORS__ = [];
+  window.addEventListener('error', function (e) {
+    window.__ERRORS__.push({ type: 'error', msg: e.message, src: e.filename, line: e.lineno });
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__ERRORS__.push({ type: 'rejection', msg: String(e.reason) });
+  });
+</script>
+<script>
   window.__loadScript = function (urls) {
     return new Promise(function (resolve, reject) {
       var i = 0;
@@ -353,7 +362,7 @@
           'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
         ]).catch(function () { window.__qrLoadFailed = true; });
       })
-      .then(function () { return load(['app.js?v=1']); })
+      .then(function () { return load(['app.js?v=3']); })
       .catch(function () {
         var f = document.getElementById('fatal');
         if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했어요. 새로고침해 주세요.'; }
