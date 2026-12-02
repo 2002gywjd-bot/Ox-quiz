@@ -686,10 +686,11 @@
 
   function renderJoinPanel() {
     const url = joinUrl();
+    const pretty = url.replace(/^https?:\/\//, '');
     $('#h-code').textContent = H.code || '----';
-    $('#h-url').textContent = url;
+    $('#h-url').textContent = pretty;
     $('#big-code').textContent = H.code || '----';
-    $('#big-url').textContent = url;
+    $('#big-url').textContent = pretty;
     makeQR($('#h-qr'), url, 200);
     makeQR($('#big-qr'), url, 208);
   }
