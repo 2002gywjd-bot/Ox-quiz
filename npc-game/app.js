@@ -792,7 +792,7 @@
     });
 
     peer.on('disconnected', function () {
-      setLive('bad', '연결이 끊겨 다시 연결하는 중');
+      setLive('bad', '연결을 다시 확인하는 중');
       try { peer.reconnect(); } catch (e) {}
     });
 
