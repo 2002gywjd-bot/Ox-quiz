@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이야기 속으로 · 10단계 성교육 대화 게임</title>
+<meta name="description" content="디지털 성범죄와 오프라인 성범죄 예방·대처를 10단계 NPC 대화로 함께 풀어 보는 수업용 웹게임. 선생님은 방을 열고, 학생은 링크·QR로 바로 참여합니다.">
+<meta name="theme-color" content="#1c2a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231c2a4a'/%3E%3Ccircle cx='50' cy='44' r='20' fill='%23ffd9c0'/%3E%3Cpath d='M22 86c4-18 15-26 28-26s24 8 28 26z' fill='%234a63c8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- ═══════════════════ 시작 화면 ═══════════════════ -->
+<section class="screen screen-landing" id="screen-landing">
+  <div class="landing-glow" aria-hidden="true"></div>
+  <div class="landing-inner">
+    <p class="landing-kicker">성교육 수업용 · 10단계 대화 게임</p>
+    <h1 class="landing-title">이야기 <span>속으로</span></h1>
+    <p class="landing-sub">디지털 성범죄와 오프라인 성범죄,<br>NPC와 대화하며 경계와 대처를 함께 연습해요.</p>
+
+    <div class="stage-strip" id="landing-strip" aria-hidden="true"></div>
+
+    <div class="role-cards">
+      <button class="role-card role-host" id="btn-role-host" type="button">
+        <span class="rc-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8 20h8M12 16.5V20"/></svg>
+        </span>
+        <span class="rc-title">선생님</span>
+        <span class="rc-sub">방을 열고 수업 진행</span>
+      </button>
+      <button class="role-card role-student" id="btn-role-student" type="button">
+        <span class="rc-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.6h2.8"/></svg>
+        </span>
+        <span class="rc-title">학생</span>
+        <span class="rc-sub">링크·QR로 바로 참여</span>
+      </button>
+    </div>
+    <p class="landing-note">회원가입 없이 · 설치 없이 · 스마트폰으로 참여</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 교사 화면 ═══════════════════ -->
+<section class="screen screen-host" id="screen-host" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1c2a4a"/><circle cx="16" cy="13.5" r="5.4" fill="#ffd9c0"/><path d="M6.6 27c1.4-5.6 5-8 9.4-8s8 2.4 9.4 8z" fill="#7f9bff"/></svg>
+      </span>
+      <span class="brand-text"><b>이야기 속으로</b><i>10단계 성교육 대화</i></span>
+    </div>
+
+    <div class="topbar-mid">
+      <span class="stage-chip" id="h-stage-chip">1 / 10</span>
+      <span class="part-badge part-digital" id="h-part">디지털</span>
+      <div class="stage-dots" id="h-dots" aria-hidden="true"></div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="live" id="h-live" title="실시간 연결 상태"><i></i><b id="h-count">0</b>명 참여</span>
+      <button class="tbtn" id="btn-qr" type="button">참여 QR</button>
+      <button class="tbtn" id="btn-edit" type="button">시나리오 편집</button>
+      <button class="tbtn tbtn-ghost" id="btn-close-room" type="button">방 닫기</button>
+    </div>
+  </header>
+
+  <main class="host-main">
+    <section class="stage-panel">
+      <div class="stage-head">
+        <span class="stage-no" id="h-no">1</span>
+        <div class="stage-title-wrap">
+          <h2 id="h-title">시나리오를 불러오는 중…</h2>
+          <p id="h-goal"></p>
+        </div>
+        <span class="phase-tag" id="h-phase">질문</span>
+      </div>
+
+      <div class="npc-row">
+        <div class="npc-box"><div class="npc-holder" id="h-npc"></div></div>
+        <div class="bubble-col">
+          <div class="bubble" id="h-bubble">
+            <span class="bubble-who" id="h-who">하루</span>
+            <p class="bubble-text" id="h-lines"></p>
+            <p class="bubble-q" id="h-question"></p>
+          </div>
+          <div class="reaction" id="h-reaction" hidden></div>
+          <div class="key-line" id="h-keyline" hidden>
+            <span class="key-tag">핵심</span>
+            <p id="h-key"></p>
+          </div>
+          <p class="stage-hint" id="h-hint">학생들이 답을 고르면 오른쪽에 실시간으로 쌓여요.</p>
+        </div>
+      </div>
+
+      <div class="choice-zone" id="h-choice-zone"></div>
+    </section>
+
+    <aside class="side">
+      <div class="card join-card">
+        <div class="card-top">
+          <h3>학생 참여</h3>
+          <span class="code-chip" id="h-code">----</span>
+        </div>
+        <div class="join-body">
+          <div class="qr" id="h-qr" aria-label="참여 링크 QR 코드"></div>
+          <div class="join-info">
+            <p class="join-url" id="h-url">…</p>
+            <button class="btn btn-soft btn-sm" id="btn-copy" type="button">링크 복사</button>
+            <p class="join-tip">휴대폰 카메라로 QR을 찍으면 바로 입장해요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tally-card">
+        <div class="card-top">
+          <h3>응답 현황</h3>
+          <span class="tally-total"><b id="h-total">0</b>명 응답</span>
+        </div>
+        <ul class="bars" id="h-bars"></ul>
+      </div>
+
+      <div class="card extra-card">
+        <div class="card-top">
+          <h3>기타 응답</h3>
+          <span class="count-pill" id="h-extra-n">0</span>
+        </div>
+        <div class="extras" id="h-extras">
+          <p class="empty">학생들이 직접 쓴 생각이 여기에 올라와요.</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="host-foot">
+    <div class="foot-left">
+      <button class="btn btn-ghost btn-sm" id="btn-prev" type="button">← 이전 단계</button>
+      <span class="foot-count" id="h-foot-count">1단계 · 디지털</span>
+    </div>
+    <div class="foot-mid">
+      <button class="btn btn-primary btn-xl" id="btn-reveal" type="button">응답 공개 · NPC 반응 보기</button>
+      <button class="btn btn-next btn-xl" id="btn-next" type="button" hidden>다음 단계 →</button>
+    </div>
+    <div class="foot-right">
+      <button class="btn btn-ghost btn-sm" id="btn-summary" type="button">전체 요약</button>
+    </div>
+  </footer>
+</section>
+
+<!-- ═══════════════════ 학생 입장 ═══════════════════ -->
+<section class="screen screen-join" id="screen-join" hidden>
+  <form class="join-form" id="join-form" autocomplete="off">
+    <button class="back-btn" id="btn-join-back" type="button">← 처음으로</button>
+    <p class="join-kicker">이야기 속으로</p>
+    <h2>방에 들어가기</h2>
+    <p class="join-desc">선생님이 알려준 방 코드를 확인해 주세요.</p>
+
+    <label class="field">
+      <span>방 코드</span>
+      <input id="join-code" class="code-input" type="text" inputmode="latin" maxlength="6"
+             placeholder="ABCD" autocapitalize="characters" spellcheck="false" autocomplete="off">
+    </label>
+
+    <label class="field">
+      <span>닉네임</span>
+      <input id="join-name" type="text" maxlength="10" placeholder="예: 민준, 하늘" autocomplete="off">
+    </label>
+
+    <button class="btn btn-primary btn-xl" id="btn-join-go" type="submit">입장하기</button>
+    <p class="join-status" id="join-status" role="status"></p>
+    <p class="join-note">이름·전화번호는 받지 않아요. 수업이 끝나면 기록도 남지 않아요.</p>
+  </form>
+</section>
+
+<!-- ═══════════════════ 학생 화면 ═══════════════════ -->
+<section class="screen screen-student" id="screen-student" hidden>
+  <header class="s-top">
+    <span class="s-brand">이야기 속으로</span>
+    <span class="s-me" id="s-me">나</span>
+    <span class="s-stage" id="s-stage">1 / 10</span>
+  </header>
+  <div class="s-progress" id="s-progress" aria-hidden="true"></div>
+
+  <main class="s-main" id="s-main">
+    <div class="s-hero">
+      <div class="s-npc" id="s-npc"></div>
+      <div class="s-bubble">
+        <div class="s-bubble-top">
+          <span class="s-who" id="s-who">하루</span>
+          <span class="part-badge part-digital" id="s-part">디지털</span>
+        </div>
+        <p class="s-text" id="s-text"></p>
+        <p class="s-q" id="s-q"></p>
+      </div>
+    </div>
+
+    <div class="s-choices" id="s-choices"></div>
+
+    <form class="s-extra" id="s-extra-form" hidden autocomplete="off">
+      <label class="s-extra-label" for="s-extra-input">기타 · 내 생각 직접 쓰기</label>
+      <div class="s-extra-row">
+        <textarea id="s-extra-input" rows="2" maxlength="120" placeholder="내 생각을 한두 문장으로 적어 보세요"></textarea>
+        <button class="btn btn-primary" id="s-extra-send" type="submit">보내기</button>
+      </div>
+      <span class="s-extra-count" id="s-extra-count">0 / 120</span>
+    </form>
+
+    <div class="s-done" id="s-done" hidden>
+      <p class="s-done-label" id="s-done-label">내가 고른 답</p>
+      <p class="s-done-text" id="s-done-text"></p>
+      <p class="s-done-wait">다음 단계를 기다리는 중…</p>
+    </div>
+
+    <div class="s-reveal" id="s-reveal" hidden></div>
+
+    <div class="s-wait" id="s-wait" hidden>
+      <span class="dot-pulse" aria-hidden="true"></span>
+      <p>선생님이 다음 이야기를 준비하고 있어요.</p>
+    </div>
+  </main>
+
+  <footer class="s-foot">
+    <span class="s-foot-live"><i></i><b id="s-count">0</b>명 참여 중</span>
+    <span class="s-foot-note">답은 한 번만 보낼 수 있어요</span>
+  </footer>
+</section>
+
+<!-- ═══════════════════ QR 모달 ═══════════════════ -->
+<div class="modal" id="modal-qr" hidden>
+  <div class="modal-box modal-qr-box">
+    <div class="card-top">
+      <h3>학생 참여 안내</h3>
+      <button class="icon-btn" data-close="modal-qr" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="big-qr" id="big-qr"></div>
+    <p class="big-code">방 코드 <b id="big-code">----</b></p>
+    <p class="big-url" id="big-url"></p>
+    <button class="btn btn-soft btn-block" id="btn-copy2" type="button">참여 링크 복사</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ 시나리오 편집 ═══════════════════ -->
+<div class="modal" id="modal-edit" hidden>
+  <div class="drawer">
+    <div class="drawer-top">
+      <h3>시나리오 편집</h3>
+      <span class="save-state" id="edit-state">자동 저장</span>
+      <button class="icon-btn" data-close="modal-edit" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="drawer-tabs" id="edit-tabs"></div>
+    <div class="drawer-body">
+      <div class="edit-grid">
+        <label class="field"><span>단계 제목</span><input id="e-title" type="text" maxlength="40"></label>
+        <label class="field"><span>구분</span>
+          <select id="e-part"><option value="digital">디지털</option><option value="offline">오프라인</option></select>
+        </label>
+        <label class="field field-wide"><span>학습 목표 (한 줄)</span><input id="e-goal" type="text" maxlength="80"></label>
+        <label class="field"><span>NPC 이름</span><input id="e-npcname" type="text" maxlength="10"></label>
+        <label class="field"><span>질문할 때 표정</span>
+          <select id="e-mood">
+            <option value="base">기본</option><option value="think">고민·당황</option>
+            <option value="stern">단호·경고</option><option value="smile">안심·미소</option>
+          </select>
+        </label>
+        <label class="field field-wide"><span>NPC 대사 (상황 설명)</span><textarea id="e-lines" rows="4" maxlength="400"></textarea></label>
+        <label class="field field-wide"><span>NPC 질문</span><textarea id="e-question" rows="2" maxlength="200"></textarea></label>
+      </div>
+
+      <div class="edit-block">
+        <div class="edit-block-top">
+          <h4>선택지 <small>번호 · 내용 · 안전도 · 피드백</small></h4>
+          <button class="btn btn-soft btn-xs" id="e-add" type="button">＋ 선택지 추가</button>
+        </div>
+        <div id="e-choices" class="edit-choices"></div>
+      </div>
+
+      <div class="edit-grid">
+        <label class="check field-wide"><input type="checkbox" id="e-extra"> <span>“기타(직접 입력)” 허용</span></label>
+        <label class="field"><span>반응 표정</span>
+          <select id="e-expr">
+            <option value="base">기본</option><option value="think">고민·당황</option>
+            <option value="stern">단호·경고</option><option value="smile">안심·미소</option>
+          </select>
+        </label>
+        <label class="field field-wide"><span>NPC 반응 대사 (응답 공개 후)</span><textarea id="e-reaction" rows="3" maxlength="400"></textarea></label>
+        <label class="field field-wide"><span>핵심 정리 (해설)</span><textarea id="e-key" rows="2" maxlength="300"></textarea></label>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-ghost btn-sm" id="e-reset-stage" type="button">이 단계 기본값</button>
+      <button class="btn btn-ghost btn-sm" id="e-reset-all" type="button">전체 초기화</button>
+      <button class="btn btn-primary btn-sm" data-close="modal-edit" type="button">편집 닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ 전체 요약 ═══════════════════ -->
+<div class="overlay" id="overlay-summary" hidden>
+  <div class="summary">
+    <div class="summary-head">
+      <p class="summary-kicker">10단계를 모두 지나왔어요</p>
+      <h2>우리가 함께 세운 경계</h2>
+      <p class="summary-sub">가장 많이 나온 선택과 함께, 오늘의 핵심을 다시 봐요.</p>
+    </div>
+    <div class="summary-list" id="summary-list"></div>
+    <div class="summary-help">
+      <h3>도움이 필요할 때</h3>
+      <ul>
+        <li><b>112</b><span>경찰 · 긴급 상황</span></li>
+        <li><b>1366</b><span>여성긴급전화 · 365일 24시간</span></li>
+        <li><b>02-735-8994</b><span>중앙디지털성범죄피해자지원센터 · 삭제 지원</span></li>
+        <li><b>가까운 성폭력상담소</b><span>해바라기센터 · 지역별 운영</span></li>
+      </ul>
+      <p class="summary-mention">지금 이야기한 것은 모두 <b>여러분의 잘못이 아닙니다.</b> 혼자 견디지 않아도 돼요.</p>
+    </div>
+    <div class="summary-foot">
+      <button class="btn btn-soft" id="btn-summary-close" type="button">닫기</button>
+      <button class="btn btn-primary" id="btn-summary-restart" type="button">1단계부터 다시</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="fatal" id="fatal" hidden></div>
+
+<script>
+  window.__loadScript = function (urls) {
+    return new Promise(function (resolve, reject) {
+      var i = 0;
+      (function next() {
+        if (i >= urls.length) { reject(new Error('load failed')); return; }
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.async = false;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { next(); };
+        document.head.appendChild(s);
+      })();
+    });
+  };
+</script>
+<script>
+  (function () {
+    var load = window.__loadScript;
+    load([
+      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+    ]).catch(function () { window.__peerLoadFailed = true; })
+      .then(function () {
+        return load([
+          'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+          'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
+        ]).catch(function () { window.__qrLoadFailed = true; });
+      })
+      .then(function () { return load(['app.js?v=1']); })
+      .catch(function () {
+        var f = document.getElementById('fatal');
+        if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했어요. 새로고침해 주세요.'; }
+      });
+  })();
+</script>
+</body>
+</html>
