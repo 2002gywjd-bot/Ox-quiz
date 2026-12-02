@@ -589,24 +589,53 @@
     const denom = Math.max(st.total, 1);
 
     if (!st.total) {
+      box.dataset.sig = '';
       box.innerHTML = '<li class="empty">아직 응답이 없어요. 학생 화면에서 선택지나 기타 답을 보내면 바로 집계돼요.</li>';
       return;
     }
+
+    const sig = H.idx + '|' + H.phase + '|' + s.choices.map(function (c) { return c.text; }).join('§');
+    const rows = st.counts.length + (st.extra ? 1 : 0);
+
+    if (box.dataset.sig === sig && box.children.length === rows) {
+      st.counts.forEach(function (n, i) {
+        const row = box.children[i];
+        if (!row) return;
+        const pct = Math.round((n / denom) * 100);
+        const fill = row.querySelector('.bar-fill');
+        const num = row.querySelector('.bar-num');
+        if (fill) fill.style.width = pct + '%';
+        if (num) num.textContent = n + '명 · ' + pct + '%';
+      });
+      if (st.extra) {
+        const row = box.children[st.counts.length];
+        if (row) {
+          const pct = Math.round((st.extra / denom) * 100);
+          const fill = row.querySelector('.bar-fill');
+          const num = row.querySelector('.bar-num');
+          if (fill) fill.style.width = pct + '%';
+          if (num) num.textContent = st.extra + '명 · ' + pct + '%';
+        }
+      }
+      return;
+    }
+
     let html = st.counts.map(function (n, i) {
       const c = s.choices[i];
       if (!c) return '';
       const pct = Math.round((n / denom) * 100);
-      return '<li class="bar-row ' + (revealed ? c.safe : '') + '">' +
+      return '<li class="bar-row ' + (revealed ? c.safe : '') + '" data-i="' + i + '">' +
         '<span class="bar-label"><b>' + (i + 1) + '</b><span>' + escapeHtml(c.text) + '</span></span>' +
         '<span class="bar-num">' + n + '명 · ' + pct + '%</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span></li>';
     }).join('');
     if (st.extra) {
       const pct = Math.round((st.extra / denom) * 100);
-      html += '<li class="bar-row"><span class="bar-label"><b>+</b><span>기타 직접 입력</span></span>' +
+      html += '<li class="bar-row" data-i="x"><span class="bar-label"><b>+</b><span>기타 직접 입력</span></span>' +
         '<span class="bar-num">' + st.extra + '명 · ' + pct + '%</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span></li>';
     }
+    box.dataset.sig = sig;
     box.innerHTML = html;
   }
 
