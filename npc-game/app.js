@@ -1500,10 +1500,12 @@
           const m = answersFor(H.idx);
           const key = 'sample-' + name + '-' + Math.random().toString(36).slice(2, 6);
           m.set(key, { name: name, choice: typeof choice === 'number' ? choice : null, text: text || null });
+          H.conns.set(key, { conn: { send: function () {} }, name: name });
+          renderTop();
           renderTally();
           renderExtras();
         },
-        clearSamples: function () { H.answers = {}; renderTally(); renderExtras(); }
+        clearSamples: function () { H.answers = {}; H.conns.clear(); renderTop(); renderTally(); renderExtras(); }
       };
     }
   }
