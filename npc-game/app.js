@@ -14,6 +14,7 @@
 
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const STORE_KEY = 'npcgame.scenario.v1';
+  const SS_ROOM = 'npcgame.room.v1';
   const MAX_STUDENTS = 60;
   const LIMIT_EXTRA = 120;
 
@@ -702,7 +703,10 @@
 
   function startHost() {
     H.scenario = loadScenario();
-    H.code = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || genCode(4);
+    const fromUrl = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    let saved = '';
+    try { saved = sessionStorage.getItem(SS_ROOM) || ''; } catch (e) { saved = ''; }
+    H.code = fromUrl || saved || genCode(4);
     H.idx = 0;
     H.phase = 'ask';
     H.answers = {};
@@ -735,6 +739,7 @@
 
     peer.on('open', function () {
       H.live = true;
+      try { sessionStorage.setItem(SS_ROOM, H.code); } catch (e) {}
       setLive('on', '실시간 연결됨 · 학생 ' + H.conns.size + '명');
     });
 
@@ -744,6 +749,7 @@
         H.tries++;
         try { peer.destroy(); } catch (e) {}
         H.code = genCode(4);
+        try { sessionStorage.setItem(SS_ROOM, H.code); } catch (e) {}
         setLive('bad', '방 코드를 새로 만들었어요.');
         renderTop();
         renderJoinPanel();
@@ -914,20 +920,23 @@
       n.textContent = i + 1;
       const body = document.createElement('div');
       body.className = 'body';
+      const top = document.createElement('div');
+      top.className = 'sum-top';
       const h = document.createElement('h4');
       h.textContent = s.title;
-      const p = document.createElement('p');
-      p.textContent = s.key;
-      const stat = document.createElement('p');
+      const stat = document.createElement('span');
       stat.className = 'stat';
       if (!st.total) {
         stat.textContent = '응답 없음';
       } else if (best < 0) {
-        stat.textContent = st.total + '명 응답 · 대부분 기타 의견';
+        stat.textContent = st.total + '명 · 대부분 기타';
       } else {
-        stat.textContent = st.total + '명 응답 · 가장 많았던 답 ' + (best + 1) + '번 (' + Math.round((bestN / st.total) * 100) + '%)';
+        stat.textContent = st.total + '명 · ' + (best + 1) + '번 ' + Math.round((bestN / st.total) * 100) + '%';
       }
-      body.appendChild(h); body.appendChild(p); body.appendChild(stat);
+      const p = document.createElement('p');
+      p.textContent = s.key;
+      top.appendChild(h); top.appendChild(stat);
+      body.appendChild(top); body.appendChild(p);
       row.appendChild(n); row.appendChild(body);
       list.appendChild(row);
     });
@@ -1317,6 +1326,7 @@
       try { if (H.peer) H.peer.destroy(); } catch (e) {}
       H.peer = null;
       H.live = false;
+      try { sessionStorage.removeItem(SS_ROOM); } catch (e) {}
       show('landing');
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
     });
