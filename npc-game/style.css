@@ -504,17 +504,33 @@ button { cursor: pointer; }
 .stage-hint { flex: 0 0 auto; font-size: 11.5px; color: var(--ink-3); }
 
 .choice-zone {
-  flex: 1 1 auto;
-  min-height: 92px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 46%;
   margin-top: 12px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
 .stage-panel.reveal .stage-hint { display: none; }
+.stage-panel.reveal .bubble-q { display: none; }
+
+.bubble::-webkit-scrollbar, .choice-zone::-webkit-scrollbar, .extras::-webkit-scrollbar,
+.drawer-body::-webkit-scrollbar, .summary-list::-webkit-scrollbar, .s-main::-webkit-scrollbar {
+  width: 6px;
+}
+.bubble::-webkit-scrollbar-thumb, .choice-zone::-webkit-scrollbar-thumb, .extras::-webkit-scrollbar-thumb,
+.drawer-body::-webkit-scrollbar-thumb, .summary-list::-webkit-scrollbar-thumb, .s-main::-webkit-scrollbar-thumb {
+  background: #d7deec;
+  border-radius: 99px;
+}
+.bubble::-webkit-scrollbar-track, .choice-zone::-webkit-scrollbar-track, .extras::-webkit-scrollbar-track,
+.drawer-body::-webkit-scrollbar-track, .summary-list::-webkit-scrollbar-track, .s-main::-webkit-scrollbar-track {
+  background: transparent;
+}
 
 .extra-zone {
-  flex: 0 0 auto;
-  height: clamp(96px, 13vh, 148px);
+  flex: 1 1 auto;
+  min-height: 96px;
   display: flex;
   flex-direction: column;
   margin-top: 10px;
@@ -568,9 +584,9 @@ button { cursor: pointer; }
 .fb-row {
   display: grid;
   grid-template-columns: 22px 1fr auto;
-  gap: 9px;
+  gap: 8px;
   align-items: start;
-  padding: 8px 11px;
+  padding: 7px 10px;
   border-radius: 11px;
   background: #fbfcff;
   border: 1px solid var(--line);
@@ -583,8 +599,8 @@ button { cursor: pointer; }
   background: #eef2fb; color: var(--brand);
 }
 .fb-body { min-width: 0; }
-.fb-choice { font-size: 12.5px; font-weight: 700; color: #2b3550; line-height: 1.45; }
-.fb-text { margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.fb-choice { font-size: 12.5px; font-weight: 700; color: #2b3550; line-height: 1.4; }
+.fb-text { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
 .fb-tag {
   font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px; white-space: nowrap;
 }
@@ -651,8 +667,16 @@ button { cursor: pointer; }
 .tally-total { font-size: 11.5px; color: var(--ink-3); }
 .tally-total b { color: var(--brand-deep); font-size: 14px; font-weight: 800; }
 
-.tally-card { flex: 1; min-height: 150px; }
-.bars { display: flex; flex-direction: column; gap: 9px; }
+.tally-card { flex: 1; min-height: 150px; display: flex; flex-direction: column; }
+.bars { display: flex; flex-direction: column; gap: 11px; }
+.tally-hint {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  border-top: 1px dashed var(--line);
+}
 .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; }
 .bar-label {
   grid-column: 1 / 2;
@@ -674,7 +698,7 @@ button { cursor: pointer; }
 .bar-num { font-size: 11.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .bar-track {
   grid-column: 1 / 3;
-  height: 7px;
+  height: 8px;
   border-radius: 99px;
   background: #eef1f8;
   overflow: hidden;
@@ -1201,7 +1225,7 @@ button { cursor: pointer; }
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 9px 11px;
+  padding: 7px 10px;
 }
 .sum-row .n {
   flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px;
@@ -1212,7 +1236,7 @@ button { cursor: pointer; }
 .sum-row.offline .n { background: var(--offline-soft); color: var(--offline); }
 .sum-row .body { min-width: 0; }
 .sum-row h4 { font-size: 12.5px; font-weight: 800; color: #26314a; }
-.sum-row p { margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.sum-row p { margin-top: 1px; font-size: 11px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
 .sum-row .stat { margin-top: 4px; font-size: 10.5px; color: var(--ink-3); }
 .summary-help {
   flex: 0 0 auto;

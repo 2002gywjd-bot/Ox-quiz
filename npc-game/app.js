@@ -1476,11 +1476,26 @@
     }).join('');
     bind();
 
-    /* 검증·리허설용 (URL에 debug=1일 때만) */
+    /* 리허설·검증용 (URL에 debug=1일 때만) */
     if (new URLSearchParams(location.search).has('debug')) {
+      H.scenario = loadScenario();
       window.NPCG = {
         host: H,
+        student: S,
         scenario: function () { return H.scenario; },
+        stage: function (i, phase) {
+          const s = H.scenario[i] || defaultScenario()[i];
+          return {
+            part: s.part, title: s.title, goal: s.goal, npcName: s.npcName,
+            lines: s.lines, question: s.question,
+            choices: s.choices.map(function (c) { return c.text; }),
+            extraAllowed: s.extraAllowed !== false,
+            reactionExpr: s.reactionExpr, reactionText: s.reactionText, key: s.key,
+            feedback: phase === 'reveal' ? s.choices.map(function (c) { return { safe: c.safe, feedback: c.feedback }; }) : null
+          };
+        },
+        feed: function (msg) { handleStudentData(msg, function () {}); },
+        setMy: function (v) { S.my = v; renderStudent(); },
         addSample: function (name, choice, text) {
           const m = answersFor(H.idx);
           const key = 'sample-' + name + '-' + Math.random().toString(36).slice(2, 6);
