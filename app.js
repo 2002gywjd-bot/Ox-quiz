@@ -1503,6 +1503,7 @@ function avSVG(value, opt) {
     conn: null,               // student: 호스트와의 연결
     players: new Map(),       // host: peerId→p / student: n→p
     nseq: 1,
+    resetSeq: 0,
     phase: 'lobby',           // lobby | q | r
     qi: 0,
     qAnswer: null,            // 정답(호스트만 알고 있음)
@@ -1521,6 +1522,7 @@ function avSVG(value, opt) {
     midWanted: null,       /* 이유를 쓰면 가려던 중간 위치 */
     reasonEdit: false,     /* 지금 이유 창이 수정인지 */
     qn: 0,
+    resetSeq: 0,           /* 선생님이 자리를 초기화한 횟수 */
     moved: false,
     qText: '',
     qNo: 0,
@@ -1956,7 +1958,7 @@ function avSVG(value, opt) {
         p.side === 'M' ? (p.reason || '') : ''
       ]);
     });
-    const m = { t: 's', ph: S.phase, pl: rows };
+    const m = { t: 's', ph: S.phase, pl: rows, rs: S.resetSeq || 0 };
     if (S.phase === 'q' || S.phase === 'r') {
       const q = S.questions[S.qi];
       m.qi = S.qi;
@@ -1979,6 +1981,7 @@ function avSVG(value, opt) {
 
   /* ── 방장 동작 ── */
   function resetPositions(clearReason) {
+    S.resetSeq = (S.resetSeq || 0) + 1;
     const list = [];
     S.players.forEach(function (p) { list.push(p); });
     const n = Math.max(1, list.length);
@@ -2495,6 +2498,17 @@ function avSVG(value, opt) {
       next.set(n, p);
     });
     S.players = next;
+
+    /* 선생님이 자리를 초기화했으면 내 화면의 내 위치도 같이 옮긴다 */
+    if (typeof m.rs === 'number' && m.rs !== S.resetSeq) {
+      S.resetSeq = m.rs;
+      const me = next.get(S.myN);
+      if (me) {
+        S.me.u = me.u;
+        S.me.v = me.v;
+        S.midWanted = null;
+      }
+    }
   }
 
   function studentList() {
