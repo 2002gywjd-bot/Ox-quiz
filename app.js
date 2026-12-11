@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════
-   우리반 실시간 OX 퀴즈  ·  app.js
-   선생님 브라우저가 방장(호스트)이 되고, 학생은 PeerJS(WebRTC)로
-   직접 연결됩니다. 서버·회원가입 없이 동작해요.
+   실시간 OX 퀴즈  ·  app.js
+   진행자 브라우저가 방장(호스트)이 되고, 참여자는 PeerJS(WebRTC)로
+   직접 연결됩니다. 서버·회원가입 없이 동작합니다.
    ══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
    전신 사람 캐릭터 — 표정 8 · 머리 12 · 체형 6 · 스타일 8
    머리 → 목 → 상의 → 하의 → 신발(발)까지 나오는 2~2.5등신.
    성별을 고정하지 않는 중성적인 톤으로 그린다.
-   같은 조합이면 언제나 같은 SVG가 나오므로, 선생님 화면·학생 화면·
+   같은 조합이면 언제나 같은 SVG가 나오므로, 진행자 화면·참여자 화면·
    순위표에서 똑같은 캐릭터가 그려진다.
    ══════════════════════════════════════════════════════════ */
 const AV_PART = {
@@ -30,28 +30,19 @@ const AV_PART = {
     'sweatshirt', 'knitvest', 'shirtslacks', 'jumper', 'teeshorts', 'pleats', 'denimjkt', 'padded']
 };
 
-const AV_TABS = [
-  { key: 'expr', name: '표정', icon: '😊' },
-  { key: 'eyes', name: '눈', icon: '👀' },
-  { key: 'skin', name: '피부', icon: '✋' },
-  { key: 'hair', name: '머리', icon: '💇' },
-  { key: 'body', name: '체형', icon: '🧍' },
-  { key: 'style', name: '옷', icon: '👕' }
-];
-
 const AV_LABEL = {
   smile: '미소', grin: '활짝', wink: '윙크', focus: '진지',
-  wow: '놀람', tongue: '메롱', pout: '삐죽', star: '반짝',
+  wow: '놀람', tongue: '장난', pout: '입 내민', star: '반짝',
   circle: '동그란 눈', big: '큰 눈', small: '작은 눈', up: '올라간 눈',
-  down: '내려간 눈', thin: '가는 눈', sleepy: '감은 눈', wide: '휘둥그레',
-  peach: '복숭아', light: '밝은 살색', honey: '꿀색', tan: '구릿빛',
-  deep: '짙은 갈색', rose: '분홍빛',
+  down: '내려간 눈', thin: '가는 눈', sleepy: '감은 눈', wide: '크게 뜬 눈',
+  peach: '복숭아빛', light: '크림빛', honey: '꿀빛', tan: '구릿빛',
+  deep: '진한 갈색', rose: '분홍빛',
   mohawk: '모히칸', dread: '레게머리', perm: '파마', twoblock: '투블럭',
-  part: '가르마', pomade: '포마드', buzz: '반삭', spiky: '삐죽',
+  part: '가르마', pomade: '포마드', buzz: '반삭', spiky: '스파이크',
   wolf: '울프컷', bob: '단발', bun: '묶음', wave: '웨이브',
   short: '숏컷', curly: '곱슬', pony: '포니테일',
-  petite: '아담', slim: '슬림', normal: '보통',
-  sturdy: '듬직', round: '통통', tall: '키다리',
+  petite: '아담한 편', slim: '마른 편', normal: '보통',
+  sturdy: '어깨 넓은 편', round: '넉넉한 편', tall: '키 큰 편',
   hoodie: '후드+조거', shirtvest: '셔츠+베스트', overalls: '멜빵데님', varsity: '야구점퍼',
   jersey: '트레이닝', cardigan: '가디건+치노', stripe: '스트라이프', anorak: '아노락',
   sweatshirt: '맨투맨', knitvest: '니트조끼', shirtslacks: '셔츠+슬랙스', jumper: '바람막이',
@@ -1261,7 +1252,7 @@ const AV_EYES = {
 
 /* ─────────── 표정 ───────────
    눈·눈썹·입을 크고 선명하게 그려, 무대 위 작은 크기에서도 읽힌다.
-   눈 모양은 학생이 고른 눈 종류를 따르고, 표정은 눈썹과 입으로 만든다.
+   눈 모양은 참여자가 고른 눈 종류를 따르고, 표정은 눈썹과 입으로 만든다.
    성별을 고정하지 않는 톤 유지. */
 function avFace(kind, cx, hy, r, eyeKind, sk) {
   const ex = r * 0.42;
@@ -1479,12 +1470,23 @@ function avSVG(value, opt) {
   const LS_AVATAR = 'oxquiz.avatar';
   const SS_ROOM = 'oxquiz.hostcode';
 
-  const DEFAULT_QUESTIONS = [
+  /* 예전 기본 문제 — 저장된 문제가 이 묶음과 똑같으면 아래 새 기본 문제로 바꾼다 */
+  const OLD_DEFAULT_QUESTIONS = [
     { text: '대한민국의 수도는 서울이다.', answer: 'O' },
     { text: '펭귄은 하늘을 날 수 있다.', answer: 'X' },
     { text: '바나나는 나무에서 열린다.', answer: 'X' },
     { text: '거미는 곤충이다.', answer: 'X' },
     { text: '세종대왕은 훈민정음을 만들었다.', answer: 'O' }
+  ];
+
+  /* 기본 문제 — 성인·전 연령이 함께 테스트하거나 토론할 수 있는 문항
+     (중간 칸에서 이유를 적게 되는, 판단이 갈릴 만한 문항 포함) */
+  const DEFAULT_QUESTIONS = [
+    { text: '동의는 한 번 받으면 상황이 바뀌어도 계속 유효하다.', answer: 'X' },
+    { text: '스트레스는 면역력에 영향을 줄 수 있다.', answer: 'O' },
+    { text: 'SNS에 올린 사진은 삭제하면 완전히 사라진다.', answer: 'X' },
+    { text: '직업 적성은 성별보다 개인차로 설명되는 부분이 크다.', answer: 'O' },
+    { text: '하루 2리터의 물은 모든 사람에게 필요한 양이다.', answer: 'X' }
   ];
 
   const SCREENS = {
@@ -1507,7 +1509,7 @@ function avSVG(value, opt) {
     phase: 'lobby',           // lobby | q | r
     qi: 0,
     qAnswer: null,            // 정답(호스트만 알고 있음)
-    answer: null,             // 학생에게 공개된 정답
+    answer: null,             // 참여자에게 공개된 정답
     timer: { dur: 0, endAt: 0 },
     timerSel: 0,
     timerDur: 0,
@@ -1522,7 +1524,7 @@ function avSVG(value, opt) {
     midWanted: null,       /* 이유를 쓰면 가려던 중간 위치 */
     reasonEdit: false,     /* 지금 이유 창이 수정인지 */
     qn: 0,
-    resetSeq: 0,           /* 선생님이 자리를 초기화한 횟수 */
+    resetSeq: 0,           /* 진행자가 자리를 초기화한 횟수 */
     moved: false,
     qText: '',
     qNo: 0,
@@ -1599,7 +1601,7 @@ function avSVG(value, opt) {
       setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 640);
     }
 
-    /* 중간 칸 학생의 이유 말풍선 배치 —
+    /* 중간 칸 참여자의 이유 말풍선 배치 —
        캐릭터 머리 위에서 시작해, 이미 놓인 말풍선과 겹치면 한 층씩 위로 올린다.
        좌우로는 무대 밖으로 나가지 않게 붙잡고, 꼬리는 주인 쪽으로 옮긴다. */
     function layoutBubbles() {
@@ -1681,7 +1683,7 @@ function avSVG(value, opt) {
 
       const n = lastList.length;
       const base = n >= 30 ? 46 : n >= 24 ? 52 : n >= 16 ? 58 : n >= 9 ? 66 : 78;
-      /* 큰 화면(선생님 화면·태블릿)에서는 캐릭터를 더 크게 */
+      /* 큰 화면(진행자 화면·태블릿)에서는 캐릭터를 더 크게 */
       const box = root.getBoundingClientRect();
       const k = clamp(Math.min(box.width, box.height) / 430, 1, 1.75);
       const size = Math.round(base * k);
@@ -1696,8 +1698,7 @@ function avSVG(value, opt) {
           el.className = 'avatar';
           el.innerHTML = '<span class="ring"></span>' +
             '<span class="face"><span class="av-in"></span></span>' +
-            '<span class="spk s1">✨</span><span class="spk s2">✨</span><span class="spk s3">✨</span>' +
-            '<span class="nm"></span><span class="me-tag">나</span><span class="mk">✨</span>' +
+            '<span class="nm"></span><span class="me-tag">나</span><span class="mk">✓</span>' +
             '<span class="bub" hidden><b class="bub-tx"></b></span>';
           layer.appendChild(el);
           els.set(p.id, el);
@@ -1718,7 +1719,7 @@ function avSVG(value, opt) {
         el.classList.toggle('winner', !!p.winner);
         el.classList.toggle('dim', !!(lastOpts.answer && p.side && p.side !== lastOpts.answer));
 
-        /* 말풍선 — 중간에 선 학생의 이유만 띄운다 */
+        /* 말풍선 — 중간에 선 참여자의 이유만 띄운다 */
         const bub = $('.bub', el);
         if (bub) {
           const reason = String(p.reason || '').trim();
@@ -1780,11 +1781,21 @@ function avSVG(value, opt) {
       if (!raw) return DEFAULT_QUESTIONS.map(function (q) { return { text: q.text, answer: q.answer }; });
       const arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return DEFAULT_QUESTIONS.slice();
-      return arr
+      const list = arr
         .filter(function (q) { return q && typeof q.text === 'string' && q.text.trim(); })
         .map(function (q) {
           return { text: String(q.text).slice(0, 140), answer: q.answer === 'X' ? 'X' : 'O' };
         });
+      /* 예전 기본 문제가 그대로 저장돼 있으면 새 기본 문제로 교체 (직접 고친 문제는 그대로 둔다) */
+      const onlyOldDefaults = list.length === OLD_DEFAULT_QUESTIONS.length && list.every(function (q, i) {
+        return q.text === OLD_DEFAULT_QUESTIONS[i].text && q.answer === OLD_DEFAULT_QUESTIONS[i].answer;
+      });
+      if (onlyOldDefaults) {
+        const fresh = DEFAULT_QUESTIONS.map(function (q) { return { text: q.text, answer: q.answer }; });
+        try { localStorage.setItem(LS_QUESTIONS, JSON.stringify(fresh)); } catch (e) {}
+        return fresh;
+      }
+      return list;
     } catch (e) {
       return DEFAULT_QUESTIONS.slice();
     }
@@ -1794,7 +1805,7 @@ function avSVG(value, opt) {
   }
 
   /* ─────────── 공통 계산 ─────────── */
-  /* O · 중간(M) · X — 가운데 폭(SIDE_O~SIDE_X)은 '애매해요' 구역 */
+  /* O · 중간(M) · X — 가운데 폭(SIDE_O~SIDE_X)은 '애매함' 구역 */
   function sideOf(u) {
     if (u === null || u === undefined) return null;
     if (u < SIDE_O) return 'O';
@@ -1808,7 +1819,7 @@ function avSVG(value, opt) {
   }
   function sanitizeName(v) {
     const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 10);
-    return s || '학생';
+    return s || '참여자';
   }
   function hostPeerId(code) { return 'oxq' + String(code).toLowerCase(); }
 
@@ -1817,11 +1828,11 @@ function avSVG(value, opt) {
   }
 
   /* ═══════════════════════════════════════════
-     방장(선생님)
+     방장(진행자)
      ═══════════════════════════════════════════ */
   function startHost(forceCode) {
     if (!window.Peer) {
-      toast('연결 프로그램을 불러오지 못했어요. 새로고침해 주세요.', 4000);
+      toast('연결 프로그램을 불러오지 못했습니다. 새로고침해 주세요.', 4000);
       return;
     }
     let code = forceCode || '';
@@ -1844,7 +1855,7 @@ function avSVG(value, opt) {
       $('#h-code2').textContent = code;
       makeQR();
       renderHost();
-      toast('방이 만들어졌어요! 코드 ' + code, 2600);
+      toast('방을 열었습니다. 코드 ' + code, 2600);
     });
 
     peer.on('error', function (err) {
@@ -1857,7 +1868,7 @@ function avSVG(value, opt) {
         return;
       }
       if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-        toast('연결 서버와 통신이 잠시 끊겼어요. 자동으로 다시 연결할게요.', 3500);
+        toast('연결 서버와 통신이 잠시 끊겼습니다. 자동으로 다시 연결합니다.', 3500);
       }
     });
 
@@ -1877,7 +1888,7 @@ function avSVG(value, opt) {
     const p = S.players.get(peerId);
     S.players.delete(peerId);
     S.conns.delete(peerId);
-    toast(p.name + ' 님이 나갔어요');
+    toast(p.name + ' 님이 나갔습니다');
     broadcast(rosterMsg());
     S.dirty = true;
     renderHost();
@@ -1889,7 +1900,7 @@ function avSVG(value, opt) {
     if (d.t === 'join') {
       if (S.players.has(conn.peer)) return;
       if (S.players.size >= MAX_PLAYERS) {
-        try { conn.send({ t: 'err', msg: '방이 가득 찼어요 (최대 ' + MAX_PLAYERS + '명)' }); } catch (e) {}
+        try { conn.send({ t: 'err', msg: '방이 가득 찼습니다 (최대 ' + MAX_PLAYERS + '명)' }); } catch (e) {}
         setTimeout(function () { try { conn.close(); } catch (e) {} }, 600);
         return;
       }
@@ -1914,7 +1925,7 @@ function avSVG(value, opt) {
       broadcast(rosterMsg());
       S.dirty = true;
       renderHost();
-      toast(p.name + ' 님 입장! 🎉', 1500);
+      toast(p.name + ' 님 입장', 1500);
       return;
     }
 
@@ -2000,7 +2011,7 @@ function avSVG(value, opt) {
 
   function askQuestion() {
     if (!S.questions.length) { toast('문제를 먼저 추가해 주세요.'); return; }
-    if (S.phase !== 'lobby') { toast('이미 출제했어요. “다음 문제”를 눌러 주세요.'); return; }
+    if (S.phase !== 'lobby') { toast('이미 출제했습니다. “다음 문제”를 눌러 주세요.'); return; }
     const q = S.questions[S.qi];
     if (!q) return;
     S.phase = 'q';
@@ -2015,11 +2026,11 @@ function avSVG(value, opt) {
     renderHost();
     broadcast(tickMsg());
     S.lastSend = now();
-    toast('문제 ' + (S.qi + 1) + ' 출제!', 1600);
+    toast('문제 ' + (S.qi + 1) + ' 출제', 1600);
   }
 
   function revealAnswer() {
-    if (S.phase !== 'q') { toast('출제 중일 때만 정답을 공개할 수 있어요.'); return; }
+    if (S.phase !== 'q') { toast('출제 중일 때만 정답을 공개할 수 있습니다.'); return; }
     S.phase = 'r';
     S.answer = S.qAnswer;
     S.timer = { dur: 0, endAt: 0 };
@@ -2038,11 +2049,11 @@ function avSVG(value, opt) {
   }
 
   function nextQuestion() {
-    if (!S.questions.length) { toast('문제가 없어요.'); return; }
+    if (!S.questions.length) { toast('문제가 없습니다.'); return; }
     const last = S.questions.length - 1;
     if (S.qi >= last) {
       S.qi = 0;
-      toast('첫 문제로 돌아왔어요.');
+      toast('첫 문제로 돌아왔습니다.');
     } else {
       S.qi += 1;
     }
@@ -2071,12 +2082,12 @@ function avSVG(value, opt) {
     hostRevealEl.innerHTML = '';
     const b = document.createElement('div');
     b.className = 'big-ans ' + (S.qAnswer === 'O' ? 'o' : 'x');
-    b.textContent = '정답은 ' + S.qAnswer + '!';
+    b.textContent = '정답은 ' + S.qAnswer;
     hostRevealEl.appendChild(b);
     if (win) {
       const s = document.createElement('div');
       s.className = 'res win';
-      s.textContent = win + '명 정답 · +10점 🎉';
+      s.textContent = win + '명 정답 · +10점';
       hostRevealEl.appendChild(s);
     }
     hostArena.redraw();
@@ -2109,9 +2120,9 @@ function avSVG(value, opt) {
     if (S.phase === 'q') {
       if (S.timer.endAt) {
         const left = Math.ceil(Math.max(0, S.timer.endAt - now()) / 1000);
-        return '⏱ ' + left + '초 · O / 중간(이유) / X로 이동 중';
+        return left + '초 · O / 중간(이유) / X로 이동 중';
       }
-      return '✋ 정답을 기다리는 중 · 중간에 선 친구는 이유를 적어요 · “정답 공개”를 눌러 주세요';
+      return '정답을 기다리는 중 · 중간 참여자는 이유를 적습니다 · “정답 공개”를 눌러 주세요';
     }
     if (S.phase === 'r') {
       let win = 0, mid = 0;
@@ -2119,11 +2130,11 @@ function avSVG(value, opt) {
         if (p.side === S.qAnswer) win++;
         else if (p.side === 'M') mid++;
       });
-      return '🎉 정답은 ' + S.qAnswer + ' · ' + win + '명이 +10점!' + (mid ? ' · 중간 ' + mid + '명은 점수 없음' : '');
+      return '정답은 ' + S.qAnswer + ' · ' + win + '명 정답(+10점)' + (mid ? ' · 중간 ' + mid + '명은 점수 없음' : '');
     }
     return S.players.size
-      ? '👋 ' + S.players.size + '명 접속 · “출제하기”를 눌러 주세요'
-      : '학생들이 이곳으로 들어와요';
+      ? S.players.size + '명 접속 · “출제하기”를 눌러 주세요'
+      : '참여자가 이곳으로 입장합니다';
   }
 
   function renderHostBar() {
@@ -2206,14 +2217,14 @@ function avSVG(value, opt) {
       edit.className = 'q-edit';
       edit.dataset.i = String(i);
       edit.title = '수정';
-      edit.textContent = '✏️';
+      edit.textContent = '수정';
 
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'q-del';
       del.dataset.i = String(i);
       del.title = '삭제';
-      del.textContent = '🗑';
+      del.textContent = '삭제';
 
       li.appendChild(pick);
       li.appendChild(chip);
@@ -2241,11 +2252,11 @@ function avSVG(value, opt) {
           correctLevel: window.QRCode.CorrectLevel.M
         });
       } catch (e) {
-        tiny.textContent = 'QR을 만들지 못했어요. 링크를 복사해 주세요.';
+        tiny.textContent = 'QR을 만들지 못했습니다. 링크를 복사해 주세요.';
         box.appendChild(tiny);
       }
     } else {
-      tiny.textContent = 'QR을 불러오지 못했어요. 링크를 복사해 주세요.';
+      tiny.textContent = 'QR을 불러오지 못했습니다. 링크를 복사해 주세요.';
       box.appendChild(tiny);
     }
     $('#h-url').textContent = url;
@@ -2253,7 +2264,7 @@ function avSVG(value, opt) {
 
   function copyLink() {
     const url = joinUrl();
-    const done = function () { toast('참여 링크를 복사했어요! 🔗'); };
+    const done = function () { toast('참여 링크를 복사했습니다.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); });
     } else {
@@ -2272,7 +2283,7 @@ function avSVG(value, opt) {
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     document.body.removeChild(ta);
-    toast(ok ? '참여 링크를 복사했어요! 🔗' : '링크: ' + text, ok ? 2200 : 6000);
+    toast(ok ? '참여 링크를 복사했습니다.' : '링크: ' + text, ok ? 2200 : 6000);
   }
 
   function renderRank() {
@@ -2283,7 +2294,7 @@ function avSVG(value, opt) {
     ol.innerHTML = '';
     if (!list.length) {
       const li = document.createElement('li');
-      li.textContent = '아직 참여한 학생이 없어요.';
+      li.textContent = '아직 참여자가 없습니다.';
       ol.appendChild(li);
       return;
     }
@@ -2291,7 +2302,7 @@ function avSVG(value, opt) {
       const li = document.createElement('li');
       const rk = document.createElement('span');
       rk.className = 'rk';
-      rk.textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+      rk.textContent = String(i + 1);
       const av = document.createElement('span');
       av.className = 'av';
       av.innerHTML = avatarMarkup(p.avatar);
@@ -2324,11 +2335,11 @@ function avSVG(value, opt) {
   }
 
   /* ═══════════════════════════════════════════
-     학생
+     참여자
      ═══════════════════════════════════════════ */
   function startStudent(code, name, avatar) {
     if (!window.Peer) {
-      setJoinStatus('연결 프로그램을 불러오지 못했어요. 새로고침해 주세요.', true);
+      setJoinStatus('연결 프로그램을 불러오지 못했습니다. 새로고침해 주세요.', true);
       return;
     }
     S.role = 'student';
@@ -2361,7 +2372,7 @@ function avSVG(value, opt) {
     };
 
     S.joinTimer = setTimeout(function () {
-      fail('응답이 없어요. 방 코드를 확인하고 다시 시도해 주세요.');
+      fail('응답이 없습니다. 방 코드를 확인하고 다시 시도해 주세요.');
     }, 15000);
 
     peer.on('open', function () {
@@ -2375,23 +2386,23 @@ function avSVG(value, opt) {
       conn.on('data', function (d) { handleStudentData(d, fail); });
 
       conn.on('close', function () {
-        if (!S.joined) { fail('방에 연결하지 못했어요.'); return; }
+        if (!S.joined) { fail('방에 연결하지 못했습니다.'); return; }
         if (S.role === 'student') studentLost();
       });
 
       conn.on('error', function () {
-        if (!S.joined) fail('방에 연결하지 못했어요. 코드를 확인해 주세요.');
+        if (!S.joined) fail('방에 연결하지 못했습니다. 코드를 확인해 주세요.');
       });
     });
 
     peer.on('error', function (err) {
       console.warn('[peer]', err && err.type, err && err.message);
       if (err && err.type === 'peer-unavailable') {
-        fail('방을 찾을 수 없어요. 코드를 다시 확인해 주세요.');
+        fail('방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.');
         return;
       }
       if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-        fail('연결 서버에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+        fail('연결 서버에 문제가 있습니다. 잠시 후 다시 시도해 주세요.');
       }
     });
   }
@@ -2407,7 +2418,7 @@ function avSVG(value, opt) {
     const b = $('#btn-join-go');
     if (!b) return;
     b.disabled = busy;
-    b.textContent = busy ? '연결 중…' : '입장하기 🚀';
+    b.textContent = busy ? '연결 중…' : '입장하기';
   }
 
   function handleStudentData(d, failFn) {
@@ -2437,12 +2448,12 @@ function avSVG(value, opt) {
       return;
     }
     if (d.t === 'err') {
-      if (failFn) failFn(d.msg || '입장할 수 없어요.');
-      else { toast(d.msg || '입장할 수 없어요.', 3500); }
+      if (failFn) failFn(d.msg || '입장할 수 없습니다.');
+      else { toast(d.msg || '입장할 수 없습니다.', 3500); }
       return;
     }
     if (d.t === 'bye') {
-      toast('선생님이 방을 닫았어요.', 3000);
+      toast('진행자가 방을 닫았습니다.', 3000);
       setTimeout(function () { leaveStudent(true); }, 1400);
     }
   }
@@ -2489,7 +2500,7 @@ function avSVG(value, opt) {
     (m.pl || []).forEach(function (r) {
       const n = r[0];
       const old = S.players.get(n);
-      const p = old || { n: n, name: '학생', avatar: Object.assign({}, AV_DEFAULT), u: 0.5, v: 0.5, score: 0, side: null, reason: '' };
+      const p = old || { n: n, name: '참여자', avatar: Object.assign({}, AV_DEFAULT), u: 0.5, v: 0.5, score: 0, side: null, reason: '' };
       p.u = r[1];
       p.v = r[2];
       p.score = r[3];
@@ -2499,7 +2510,7 @@ function avSVG(value, opt) {
     });
     S.players = next;
 
-    /* 선생님이 자리를 초기화했으면 내 화면의 내 위치도 같이 옮긴다 */
+    /* 진행자가 자리를 초기화했으면 내 화면의 내 위치도 같이 옮긴다 */
     if (typeof m.rs === 'number' && m.rs !== S.resetSeq) {
       S.resetSeq = m.rs;
       const me = next.get(S.myN);
@@ -2544,16 +2555,16 @@ function avSVG(value, opt) {
       $('#s-qtext').textContent = S.qText || '문제';
     } else {
       $('#s-qno').textContent = '대기 중';
-      $('#s-qtext').textContent = '선생님이 곧 시작해요!';
+      $('#s-qtext').textContent = '곧 시작합니다.';
     }
 
     // 힌트
     const hint = $('#s-hint');
     if (S.phase === 'lobby') {
-      hint.textContent = '가운데에서 대기!';
+      hint.textContent = '가운데에서 대기';
       hint.classList.remove('hide');
     } else if (S.phase === 'q') {
-      hint.textContent = 'O · 중간(이유 필수) · X 로 이동해요';
+      hint.textContent = 'O · 중간(이유 필수) · X로 이동';
       hint.classList.toggle('hide', S.moved || S.players.size > 14);
     } else {
       hint.classList.add('hide');
@@ -2586,10 +2597,10 @@ function avSVG(value, opt) {
         card.innerHTML = '';
         const b = document.createElement('div');
         b.className = 'big-ans ' + (S.answer === 'O' ? 'o' : 'x');
-        b.textContent = '정답은 ' + S.answer + '!';
+        b.textContent = '정답은 ' + S.answer;
         const res = document.createElement('div');
         res.className = 'res ' + (ok ? 'win' : 'lose');
-        res.textContent = ok ? '🎉 정답! +10점' : (mySide ? '😢 아쉬워요, 다음에!' : '🤔 다음엔 꼭 골라 보자!');
+        res.textContent = ok ? '정답 · +10점' : (mySide ? '오답 · 다음 문제에서 다시' : '중간 · 점수 없음');
         card.appendChild(b);
         card.appendChild(res);
       }
@@ -2688,8 +2699,8 @@ function avSVG(value, opt) {
     const sub = $('#reason-sub');
     if (sub) {
       sub.textContent = (mid && S.myReason)
-        ? '고친 이유는 선생님 화면 말풍선에도 바로 바뀌어요.'
-        : '답이 애매하다고 생각한 이유를 적어 주세요. 선생님 화면에 말풍선으로 모두 함께 봐요.';
+        ? '고친 이유는 메인 화면 말풍선에도 바로 반영됩니다.'
+        : '답이 애매하다고 판단한 이유를 적어 주세요. 메인 화면에 말풍선으로 함께 표시됩니다.';
     }
     const btn = $('#reason-submit');
     if (btn) btn.textContent = (mid && S.myReason) ? '이렇게 고치기' : '이유 쓰고 중간에 서기';
@@ -2708,7 +2719,7 @@ function avSVG(value, opt) {
   function submitReason(txt) {
     const r = cleanReason(txt);
     if (!r) {
-      setReasonErr('이유를 꼭 적어야 중간에 설 수 있어요.');
+      setReasonErr('이유를 적어야 중간에 설 수 있습니다.');
       return;
     }
     const pend = S.midWanted;
@@ -2724,7 +2735,7 @@ function avSVG(value, opt) {
     }
     renderStudent();
     updateMidDock();
-    toast('이유를 적었어요! 나는 중간에 섰어요 🤔');
+    toast('이유를 적었습니다. 중간 자리로 이동했습니다.');
   }
 
   /* 화면 아래 '중간' 버튼 — 이유 쓰기·고치기 */
@@ -2748,16 +2759,16 @@ function avSVG(value, opt) {
       tx.textContent = S.myReason;
       if (cap) cap.textContent = '내 이유 · 눌러서 고치기';
     } else if (mid) {
-      tx.textContent = '이유를 적어야 중간에 설 수 있어요';
+      tx.textContent = '이유를 적어야 중간에 설 수 있습니다';
       if (cap) cap.textContent = '중간에 서 있는 중 · 이유 필수';
     } else {
-      tx.textContent = '애매해요 · 이유 쓰고 중간으로';
+      tx.textContent = '애매할 때 · 이유를 쓰고 중간으로';
       if (cap) cap.textContent = '답이 애매하면 중간';
     }
   }
 
   function studentLost() {
-    toast('선생님과의 연결이 끊겼어요. 다시 입장해 주세요.', 4000);
+    toast('진행자와의 연결이 끊겼습니다. 다시 입장해 주세요.', 4000);
     leaveStudent(false);
   }
 
@@ -2918,7 +2929,7 @@ function avSVG(value, opt) {
       renderAvOpts();
     });
 
-    /* 학생 입장 */
+    /* 참여자 입장 */
     $('#join-code').addEventListener('input', function (e) {
       e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     });
@@ -2932,7 +2943,7 @@ function avSVG(value, opt) {
       startStudent(code, name, normalizeAvatar(S.pickAv));
     });
 
-    /* 학생 무대: 누르기 + 끌기로 이동 */
+    /* 참여자 무대: 누르기 + 끌기로 이동 */
     const stageEl = stuArena.root;
     let dragging = false;
 
@@ -3049,7 +3060,7 @@ function avSVG(value, opt) {
       S.lastSend = now();
       S.dirty = false;
       renderHost();
-      toast('모두 가운데로 모였어요.');
+      toast('모든 참여자를 가운데로 옮겼습니다.');
     });
     $('#btn-rank').addEventListener('click', function () { renderRank(); openModal('modal-rank'); });
     $('#btn-add-q').addEventListener('click', function () { openQEdit(null); });
@@ -3069,7 +3080,7 @@ function avSVG(value, opt) {
       }
       if (edit) { openQEdit(Number(edit.dataset.i)); return; }
       if (pick) {
-        if (S.phase !== 'lobby') { toast('지금은 문제를 바꿀 수 없어요.'); return; }
+        if (S.phase !== 'lobby') { toast('지금은 문제를 바꿀 수 없습니다.'); return; }
         S.qi = Number(pick.dataset.i);
         renderHost();
       }
@@ -3088,7 +3099,7 @@ function avSVG(value, opt) {
       saveQuestions();
       closeModal('modal-qedit');
       renderHost();
-      toast('저장했어요 ✏️');
+      toast('저장했습니다.');
     });
 
     $('#qf-answer').addEventListener('click', function (e) {
@@ -3113,7 +3124,7 @@ function avSVG(value, opt) {
     if (bigBtn) {
       bigBtn.addEventListener('click', function () {
         const on = document.body.classList.toggle('host-big');
-        bigBtn.textContent = on ? '🖥 원래 화면' : '🖥 크게 보기';
+        bigBtn.textContent = on ? '원래 화면' : '크게 보기';
         try {
           if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
           else if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
@@ -3123,7 +3134,7 @@ function avSVG(value, opt) {
     }
 
     $('#btn-leave').addEventListener('click', function () {
-      if (!window.confirm('방을 닫을까요? 학생들의 연결이 모두 끊어져요.')) return;
+      if (!window.confirm('방을 닫을까요? 참여자 연결이 모두 끊깁니다.')) return;
       try { broadcast({ t: 'bye' }); } catch (e) {}
       S.role = null;
       try { sessionStorage.removeItem(SS_ROOM); } catch (e) {}
@@ -3170,7 +3181,7 @@ function avSVG(value, opt) {
     const f = document.getElementById('fatal');
     if (!f) return;
     f.hidden = false;
-    f.textContent = '오류가 발생했어요: ' + (e.message || '알 수 없는 오류');
+    f.textContent = '오류가 발생했습니다: ' + (e.message || '알 수 없는 오류');
     setTimeout(function () { f.hidden = true; }, 8000);
   });
 

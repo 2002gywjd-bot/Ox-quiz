@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════
-   우리반 실시간 OX 퀴즈
+   실시간 OX 퀴즈
    ═══════════════════════════════════════════ */
 
 :root {
@@ -15,8 +15,8 @@
   --grape-2: #7c3aed;
   --amber: #f59e0b;
   --line: #e8eaf6;
-  --r-lg: 28px;
-  --r-md: 18px;
+  --r-lg: 24px;
+  --r-md: 16px;
   --r-sm: 12px;
   --shadow: 0 22px 48px -24px rgba(30, 27, 75, .42);
   --shadow-sm: 0 8px 20px -12px rgba(30, 27, 75, .35);
@@ -37,7 +37,7 @@ html, body {
 body {
   font-family: var(--font);
   color: var(--ink);
-  background: radial-gradient(120% 90% at 12% 0%, #eef2ff 0%, #f5f3ff 38%, #fff1f5 72%, #fff7ed 100%);
+  background: radial-gradient(120% 90% at 10% 0%, #f4f6fb 0%, #f7f8fc 42%, #fbfaf9 74%, #fdfbf7 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -64,15 +64,19 @@ input, textarea { font-family: inherit; }
   position: absolute;
   left: var(--x);
   top: var(--y);
-  font-size: calc(34px * var(--s));
-  opacity: .5;
-  filter: blur(.2px);
-  animation: floaty 9s ease-in-out infinite;
+  font-size: calc(120px * var(--s));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.05em;
+  opacity: .055;
+  animation: floaty 14s ease-in-out infinite;
   animation-delay: var(--d);
 }
+.bg-deco .g-o { color: #1d4ed8; }
+.bg-deco .g-x { color: #be123c; }
 @keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-16px) rotate(8deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
 }
 
 /* ── 화면 ── */
@@ -159,22 +163,23 @@ input, textarea { font-family: inherit; }
   width: 52px; height: 52px;
   border-radius: 50%;
   display: grid; place-items: center;
-  font-weight: 900; font-size: 24px; color: #fff;
-  animation: pop-in .5s cubic-bezier(.34, 1.56, .64, 1) both;
+  font-weight: 800; font-size: 24px; color: #fff;
+  animation: pop-in .42s cubic-bezier(.2, .8, .2, 1) both;
 }
 .logo-o { background: linear-gradient(140deg, var(--o-1), var(--o-2)); box-shadow: 0 10px 22px -10px var(--o-2); }
 .logo-x { background: linear-gradient(140deg, var(--x-1), var(--x-2)); box-shadow: 0 10px 22px -10px var(--x-2); animation-delay: .08s; }
 
 @keyframes pop-in {
-  from { transform: scale(.4) rotate(-12deg); opacity: 0; }
-  to { transform: scale(1) rotate(0); opacity: 1; }
+  from { transform: scale(.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .screen-landing h1 {
-  font-size: clamp(30px, 7.4vw, 46px);
-  line-height: 1.18;
-  font-weight: 900;
-  margin: 14px 0 12px;
+  font-size: clamp(30px, 7.4vw, 44px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  margin: 16px 0 12px;
 }
 .grad {
   background: linear-gradient(100deg, #0ea5e9, #6366f1 42%, #ec4899);
@@ -183,11 +188,12 @@ input, textarea { font-family: inherit; }
   color: transparent;
 }
 .tagline {
-  font-size: clamp(14px, 3.6vw, 16px);
-  line-height: 1.62;
+  font-size: clamp(14px, 3.6vw, 15.5px);
+  line-height: 1.65;
   color: var(--ink-2);
   margin: 0 0 30px;
-  font-weight: 600;
+  font-weight: 500;
+  word-break: keep-all;
 }
 
 .role-cards {
@@ -201,11 +207,11 @@ input, textarea { font-family: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 26px 12px 20px;
+  padding: 24px 12px 20px;
   border-radius: var(--r-lg);
-  background: rgba(255, 255, 255, .9);
-  box-shadow: var(--shadow);
-  transition: transform .18s cubic-bezier(.34, 1.4, .64, 1), box-shadow .18s;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, box-shadow .18s ease;
   position: relative;
   overflow: hidden;
 }
@@ -213,17 +219,20 @@ input, textarea { font-family: inherit; }
   content: '';
   position: absolute;
   inset: auto 0 0 0;
-  height: 5px;
+  height: 4px;
 }
 .role-teacher::after { background: linear-gradient(90deg, var(--o-1), var(--o-2)); }
 .role-student::after { background: linear-gradient(90deg, var(--x-1), var(--x-2)); }
-.role-card:hover { transform: translateY(-5px); box-shadow: 0 30px 50px -26px rgba(30, 27, 75, .55); }
-.role-card:active { transform: translateY(-1px) scale(.985); }
-.rc-emoji { font-size: 44px; line-height: 1; }
-.rc-title { font-size: 20px; font-weight: 900; margin-top: 6px; }
-.rc-sub { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.role-card:hover { transform: translateY(-3px); box-shadow: 0 24px 44px -28px rgba(30, 27, 75, .5); }
+.role-card:active { transform: translateY(-1px) scale(.99); }
+.rc-emoji { width: 42px; height: 42px; display: block; line-height: 0; }
+.rc-emoji svg { width: 100%; height: 100%; display: block; }
+.role-teacher .rc-emoji { color: #2563eb; }
+.role-student .rc-emoji { color: #be123c; }
+.rc-title { font-size: 19px; font-weight: 800; margin-top: 10px; }
+.rc-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 
-/* ═══════════ 학생 입장 ═══════════ */
+/* ═══════════ 참여자 입장 ═══════════ */
 .screen-join { display: grid; place-items: center; padding: 22px 16px 40px; }
 .join-card {
   width: 100%;
@@ -445,7 +454,7 @@ input, textarea { font-family: inherit; }
 }
 .center-hint.hide { opacity: 0; }
 .arena.vertical .center-hint { font-size: 12px; padding: 6px 12px; }
-/* 학생 화면에서는 캐릭터를 가리지 않도록 아래쪽에 띄운다 */
+/* 참여자 화면에서는 캐릭터를 가리지 않도록 아래쪽에 띄운다 */
 #s-hint { top: auto; bottom: 10px; transform: translateX(-50%); }
 
 .avatar-layer {
@@ -593,11 +602,19 @@ input, textarea { font-family: inherit; }
 }
 .avatar .mk { display: none; }
 .avatar.winner .mk {
-  display: block;
+  display: grid;
+  place-items: center;
   position: absolute;
-  right: -8px; top: 6%;
-  font-size: calc(var(--av) * .30);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
+  right: -10px; top: 3%;
+  width: calc(var(--av) * .27);
+  height: calc(var(--av) * .27);
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #fff;
+  font-size: calc(var(--av) * .17);
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 8px -3px rgba(180, 83, 9, .9), 0 0 0 2px rgba(255, 255, 255, .9);
   animation: twinkle 1.4s ease-in-out infinite;
 }
 .avatar.winner .face { animation: win-bounce .7s ease-in-out infinite alternate; }
@@ -758,7 +775,7 @@ input, textarea { font-family: inherit; }
 .reveal-card .res.win { color: #059669; }
 .reveal-card .res.lose { color: #94a3b8; }
 
-/* ═══════════ 학생 플레이 ═══════════ */
+/* ═══════════ 참여자 화면 ═══════════ */
 .screen-play {
   display: flex;
   flex-direction: column;
@@ -890,7 +907,7 @@ input, textarea { font-family: inherit; }
   display: inline-block;
 }
 
-/* ═══════════ 선생님 ═══════════ */
+/* ═══════════ 진행자 화면 ═══════════ */
 .screen-host {
   display: flex;
   flex-direction: column;
@@ -1128,7 +1145,7 @@ input, textarea { font-family: inherit; }
 }
 .ans-chip.o { background: var(--o-2); }
 .ans-chip.x { background: var(--x-2); }
-.q-edit, .q-del { font-size: 12px; padding: 3px; opacity: .55; }
+.q-edit, .q-del { font-size: 11px; font-weight: 700; padding: 4px 2px; opacity: .6; white-space: nowrap; }
 .q-edit:hover, .q-del:hover { opacity: 1; }
 
 /* ═══════════ 중간 이유 · 화면 아래 중간 버튼 ═══════════ */
@@ -1153,7 +1170,9 @@ input, textarea { font-family: inherit; }
   display: flex;
   align-items: center;
   gap: 9px;
+  flex: 1 1 auto;
   width: 100%;
+  min-width: 0;
   padding: 7px 11px;
   border-radius: 16px;
   background: linear-gradient(135deg, #fff8ec, #ffecca);
@@ -1220,6 +1239,7 @@ input, textarea { font-family: inherit; }
   transition: border-color .18s, background .18s;
 }
 .reason-box textarea:focus { border-color: #fbbf24; background: #fff; }
+.reason-box textarea::placeholder { color: #94a3b8; font-weight: 600; }
 .reason-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 2px; }
 .rchip {
   font-size: 11.5px;
