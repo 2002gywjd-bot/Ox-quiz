@@ -7,7 +7,7 @@
 <meta name="description" content="선생님은 방을 열고, 학생은 링크로 바로 참여하는 실시간 OX 퀴즈. 설치·회원가입 없이 우리 반 모두 함께!">
 <meta name="theme-color" content="#4f46e5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%2322d3ee'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -76,9 +76,11 @@
         </div>
         <div class="av-tabs" id="av-tabs" role="tablist">
           <button type="button" class="av-tab on" data-tab="expr" role="tab" aria-selected="true"><i>😊</i>표정</button>
+          <button type="button" class="av-tab" data-tab="eyes" role="tab" aria-selected="false"><i>👀</i>눈</button>
+          <button type="button" class="av-tab" data-tab="skin" role="tab" aria-selected="false"><i>✋</i>피부</button>
           <button type="button" class="av-tab" data-tab="hair" role="tab" aria-selected="false"><i>💇</i>머리</button>
           <button type="button" class="av-tab" data-tab="body" role="tab" aria-selected="false"><i>🧍</i>체형</button>
-          <button type="button" class="av-tab" data-tab="style" role="tab" aria-selected="false"><i>👕</i>스타일</button>
+          <button type="button" class="av-tab" data-tab="style" role="tab" aria-selected="false"><i>👕</i>옷</button>
         </div>
         <div class="av-opts" id="av-opts" role="radiogroup"></div>
       </div>
@@ -103,6 +105,7 @@
 
   <div class="arena-wrap">
     <div class="arena" id="s-arena">
+      <div class="zone-mid" aria-hidden="true"><span class="zm-q">?</span><small>애매하면 여기 · 이유 필수</small></div>
       <div class="zone-tag tag-o">O</div>
       <div class="zone-tag tag-x">X</div>
       <div class="big big-o">O</div>
@@ -111,6 +114,19 @@
       <div class="avatar-layer" id="s-layer"></div>
       <div class="reveal-card" id="s-reveal" hidden></div>
     </div>
+  </div>
+
+  <div class="mid-dock" id="s-mid-dock" hidden>
+    <button class="zone-btn zb-o" id="s-go-o" type="button" aria-label="O 자리로 이동">O</button>
+    <button class="mid-btn" id="s-mid-btn" type="button">
+      <span class="mid-badge">?</span>
+      <span class="mid-txt">
+        <span class="mid-cap" id="s-mid-cap">답이 애매하면 중간</span>
+        <b class="mid-tx" id="s-mid-tx">애매해요 · 이유 쓰고 중간으로</b>
+      </span>
+      <span class="mid-go">✎</span>
+    </button>
+    <button class="zone-btn zb-x" id="s-go-x" type="button" aria-label="X 자리로 이동">X</button>
   </div>
 
   <footer class="play-bottom">
@@ -135,6 +151,7 @@
     </div>
     <div class="conn-box"><i class="dot"></i><b id="h-count">0</b>명 접속</div>
     <div class="top-actions">
+      <button class="btn btn-ghost" id="btn-big" type="button">🖥 크게 보기</button>
       <button class="btn btn-ghost" id="btn-copy" type="button">🔗 링크 복사</button>
       <button class="btn btn-ghost" id="btn-leave" type="button">방 닫기</button>
     </div>
@@ -143,6 +160,7 @@
   <main class="host-main">
     <section class="arena-panel">
       <div class="arena" id="h-arena">
+        <div class="zone-mid" aria-hidden="true"><span class="zm-q">?</span><small>중간 · 이유를 적고 서는 자리</small></div>
         <div class="zone-tag tag-o">O</div>
         <div class="zone-tag tag-x">X</div>
         <div class="big big-o">O</div>
@@ -153,8 +171,8 @@
       <div class="arena-foot">
         <div class="tally" id="h-tally">
           <span class="t-chip t-o">O <b id="h-o">0</b></span>
+          <span class="t-chip t-m">? 중간 <b id="h-m">0</b></span>
           <span class="t-chip t-x">X <b id="h-x">0</b></span>
-          <span class="t-chip t-n">🤔 <b id="h-n">0</b></span>
         </div>
         <div class="arena-status" id="h-status">방을 만드는 중…</div>
       </div>
@@ -233,6 +251,28 @@
   </form>
 </div>
 
+<!-- ══════════ 중간 이유 ══════════ -->
+<div class="modal" id="modal-reason" hidden>
+  <form class="modal-box reason-box" id="reason-form" autocomplete="off">
+    <div class="card-h">
+      <h3 id="reason-title">중간에 서는 이유</h3>
+      <button class="icon-btn" id="reason-cancel" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="reason-sub" id="reason-sub">답이 애매하다고 생각한 이유를 적어 주세요. 선생님 화면에 말풍선으로 모두 함께 봐요.</p>
+    <textarea id="reason-text" rows="3" maxlength="60" placeholder="예: 조건에 따라 둘 다 될 수 있어서"></textarea>
+    <div class="reason-chips" id="reason-chips">
+      <button type="button" class="rchip" data-t="조건에 따라 달라서">조건에 따라 달라서</button>
+      <button type="button" class="rchip" data-t="둘 다 맞는 것 같아서">둘 다 맞는 것 같아서</button>
+      <button type="button" class="rchip" data-t="문제가 애매해서">문제가 애매해서</button>
+      <button type="button" class="rchip" data-t="확실하지 않아서">확실하지 않아서</button>
+    </div>
+    <p class="reason-err" id="reason-err" role="status"></p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="reason-submit" type="submit">이유 쓰고 중간에 서기</button>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 <div class="fatal" id="fatal" hidden></div>
 
@@ -266,7 +306,7 @@
           'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
         ]).catch(function () { window.__qrLoadFailed = true; });
       })
-      .then(function () { return load(['app.js?v=10']); })
+      .then(function () { return load(['app.js?v=11']); })
       .catch(function () {
         var f = document.getElementById('fatal');
         if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했어요. 새로고침해 주세요.'; }

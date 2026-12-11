@@ -22,21 +22,30 @@
    ══════════════════════════════════════════════════════════ */
 const AV_PART = {
   expr: ['smile', 'grin', 'wink', 'focus', 'wow', 'tongue', 'pout', 'star'],
+  eyes: ['round', 'big', 'small', 'up', 'down', 'thin', 'sleepy', 'wide'],
+  skin: ['peach', 'light', 'honey', 'tan', 'deep', 'rose'],
   hair: ['mohawk', 'dread', 'perm', 'twoblock', 'part', 'pomade', 'buzz', 'spiky', 'wolf', 'bob', 'bun', 'wave'],
   body: ['petite', 'slim', 'normal', 'sturdy', 'round', 'tall'],
-  style: ['hoodie', 'shirtvest', 'overalls', 'varsity', 'jersey', 'cardigan', 'stripe', 'anorak']
+  style: ['hoodie', 'shirtvest', 'overalls', 'varsity', 'jersey', 'cardigan', 'stripe', 'anorak',
+    'sweatshirt', 'knitvest', 'shirtslacks', 'jumper', 'teeshorts', 'pleats', 'denimjkt', 'padded']
 };
 
 const AV_TABS = [
   { key: 'expr', name: '표정', icon: '😊' },
+  { key: 'eyes', name: '눈', icon: '👀' },
+  { key: 'skin', name: '피부', icon: '✋' },
   { key: 'hair', name: '머리', icon: '💇' },
   { key: 'body', name: '체형', icon: '🧍' },
-  { key: 'style', name: '스타일', icon: '👕' }
+  { key: 'style', name: '옷', icon: '👕' }
 ];
 
 const AV_LABEL = {
   smile: '미소', grin: '활짝', wink: '윙크', focus: '진지',
   wow: '놀람', tongue: '메롱', pout: '삐죽', star: '반짝',
+  round: '동그란 눈', big: '큰 눈', small: '작은 눈', up: '올라간 눈',
+  down: '내려간 눈', thin: '가는 눈', sleepy: '감은 눈', wide: '휘둥그레',
+  peach: '복숭아', light: '밝은 살색', honey: '꿀색', tan: '구릿빛',
+  deep: '짙은 갈색', rose: '분홍빛',
   mohawk: '모히칸', dread: '레게머리', perm: '파마', twoblock: '투블럭',
   part: '가르마', pomade: '포마드', buzz: '반삭', spiky: '삐죽',
   wolf: '울프컷', bob: '단발', bun: '묶음', wave: '웨이브',
@@ -44,10 +53,12 @@ const AV_LABEL = {
   petite: '아담', slim: '슬림', normal: '보통',
   sturdy: '듬직', round: '통통', tall: '키다리',
   hoodie: '후드+조거', shirtvest: '셔츠+베스트', overalls: '멜빵데님', varsity: '야구점퍼',
-  jersey: '트레이닝', cardigan: '가디건+치노', stripe: '스트라이프', anorak: '아노락'
+  jersey: '트레이닝', cardigan: '가디건+치노', stripe: '스트라이프', anorak: '아노락',
+  sweatshirt: '맨투맨', knitvest: '니트조끼', shirtslacks: '셔츠+슬랙스', jumper: '바람막이',
+  teeshorts: '반팔+반바지', pleats: '플리츠 스커트', denimjkt: '데님 재킷', padded: '숏패딩'
 };
 
-const AV_DEFAULT = { expr: 'smile', hair: 'twoblock', body: 'normal', style: 'hoodie' };
+const AV_DEFAULT = { expr: 'smile', eyes: 'round', skin: 'peach', hair: 'twoblock', body: 'normal', style: 'hoodie' };
 
 /* 체형 — 머리 반지름(r) · 머리 중심(headCy) · 어깨(shw) · 허리(wst) · 엉덩이(hipw)
    · 상의 밑단(hemY) · 팔 두께(armW) · 목 두께(neck) */
@@ -131,12 +142,59 @@ const AV_STYLE = {
     main: '#a3b8ff', dark: '#5468d4', light: '#eef1ff', accent: '#ffffff',
     sleeve: '#a3b8ff', bottom: 'track', pants: '#8b93c9', pantsDark: '#6f77b0',
     shoe: '#3f4bb0', sole: '#c7cdea', sock: '#ffffff'
+  },
+  sweatshirt: {
+    main: '#a7c7e7', dark: '#5f8fbf', light: '#eef6ff', accent: '#ffffff',
+    sleeve: '#a7c7e7', bottom: 'jogger', pants: '#5b6b8c', pantsDark: '#43506b',
+    shoe: '#ffffff', sole: '#c7d2e0', sock: '#ffffff'
+  },
+  knitvest: {
+    main: '#a8bf87', dark: '#6d8a52', light: '#fdf7ea', accent: '#f2b544',
+    sleeve: '#fdf7ea', bottom: 'slacks', pants: '#4a5468', pantsDark: '#333c4d',
+    shoe: '#4a3b2c', sole: '#8d7358', sock: '#ffffff'
+  },
+  shirtslacks: {
+    main: '#c8dcef', dark: '#7f97b8', light: '#ffffff', accent: '#3b5b8c',
+    sleeve: '#c8dcef', bottom: 'slacks', pants: '#38445c', pantsDark: '#283248',
+    shoe: '#2f2a33', sole: '#8a8794', sock: '#2f2a33'
+  },
+  jumper: {
+    main: '#7fd1c4', dark: '#2f9b8d', light: '#eafaf7', accent: '#ffffff',
+    sleeve: '#7fd1c4', bottom: 'track', pants: '#3f4a63', pantsDark: '#2c3548',
+    shoe: '#2f3f57', sole: '#9aa4b8', sock: '#ffffff'
+  },
+  teeshorts: {
+    main: '#ffd9a0', dark: '#e0a851', light: '#fff6e4', accent: '#ef8f6c',
+    sleeve: '#ffd9a0', bottom: 'shorts', pants: '#5a7fb5', pantsDark: '#41618f',
+    shoe: '#ffffff', sole: '#c4cddb', sock: '#ffffff'
+  },
+  pleats: {
+    main: '#c9c3ea', dark: '#8a80c0', light: '#f6f4ff', accent: '#f2b8c6',
+    sleeve: '#c9c3ea', bottom: 'pleats', pants: '#5a5f8a', pantsDark: '#454a70',
+    shoe: '#3b3446', sole: '#8f8a9c', sock: '#3b3446', tights: '#e8dfe9'
+  },
+  denimjkt: {
+    main: '#8fb3d9', dark: '#4a6f9c', light: '#dbe9f7', accent: '#f0c04a',
+    sleeve: '#8fb3d9', bottom: 'straight', pants: '#3f4557', pantsDark: '#2e3342',
+    shoe: '#f2efe8', sole: '#cfc8ba', sock: '#ffffff'
+  },
+  padded: {
+    main: '#a9c0d8', dark: '#5c7896', light: '#eef4fa', accent: '#ffffff',
+    sleeve: '#a9c0d8', bottom: 'wide', pants: '#4a4f63', pantsDark: '#363a4a',
+    shoe: '#2f3a4d', sole: '#9aa4b8', sock: '#2f3a4d'
   }
 };
 
-const AV_SKIN = '#ffd9c0';
-const AV_SKIN2 = '#f0b995';
-const AV_SKIN3 = '#e0a07f';
+/* 피부톤 — base(얼굴·팔다리) mid(귀·목) deep(그늘) */
+const AV_SKIN_TONES = {
+  peach: { base: '#ffd9c0', mid: '#f0b995', deep: '#e0a07f' },
+  light: { base: '#ffe8d9', mid: '#f7cdb4', deep: '#e7b39a' },
+  honey: { base: '#f2c79c', mid: '#e0ac7c', deep: '#c9905f' },
+  tan:   { base: '#dda478', mid: '#c98a5e', deep: '#b0754c' },
+  deep:  { base: '#9c6a4d', mid: '#84563d', deep: '#6d452f' },
+  rose:  { base: '#ffdfd6', mid: '#f5c2b6', deep: '#e3a89a' }
+};
+
 const AV_INK = '#3b2c3a';
 const AV_GROUND = 149;          /* 발바닥이 닿는 선 */
 const AV_VIEWBOX = '0 -9.5 100 167.5';   /* 솟은 머리(모히칸·스파이크)까지 잘리지 않게 위를 넓힌다 */
@@ -170,6 +228,8 @@ function normalizeAvatar(v) {
   if (v && typeof v === 'object') {
     return {
       expr: avPick(AV_PART.expr, v.expr, AV_DEFAULT.expr),
+      eyes: avPick(AV_PART.eyes, v.eyes, AV_DEFAULT.eyes),
+      skin: avPick(AV_PART.skin, v.skin, AV_DEFAULT.skin),
       hair: avHairPick(v.hair),
       body: avPick(AV_PART.body, v.body, AV_DEFAULT.body),
       style: avPick(AV_PART.style, v.style, AV_DEFAULT.style)
@@ -179,18 +239,24 @@ function normalizeAvatar(v) {
     const s = v.trim();
     if (s && s.length <= 8) return { emoji: s };
   }
-  return { expr: AV_DEFAULT.expr, hair: AV_DEFAULT.hair, body: AV_DEFAULT.body, style: AV_DEFAULT.style };
+  return {
+    expr: AV_DEFAULT.expr, eyes: AV_DEFAULT.eyes, skin: AV_DEFAULT.skin,
+    hair: AV_DEFAULT.hair, body: AV_DEFAULT.body, style: AV_DEFAULT.style
+  };
 }
 
 function avatarKey(v) {
   const a = normalizeAvatar(v);
-  return a.emoji ? 'e:' + a.emoji : a.expr + '|' + a.hair + '|' + a.body + '|' + a.style;
+  if (a.emoji) return 'e:' + a.emoji;
+  return a.expr + '|' + a.eyes + '|' + a.skin + '|' + a.hair + '|' + a.body + '|' + a.style;
 }
 
 function randomAvatar() {
   const pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
   return {
     expr: pick(AV_PART.expr),
+    eyes: pick(AV_PART.eyes),
+    skin: pick(AV_PART.skin),
     hair: pick(AV_PART.hair),
     body: pick(AV_PART.body),
     style: pick(AV_PART.style)
@@ -235,22 +301,22 @@ function avM(bodyKey) {
 }
 
 /* ─────────── 목 (옷보다 먼저 그려서 옷이 목 아래를 덮는다) ─────────── */
-function avNeck(m) {
+function avNeck(m, sk) {
   const topY = m.cy + m.r * 0.40;
   const w = m.nw;
   const h = m.shoulderY + 6 - topY;
   let s = '<rect x="' + avn(50 - w) + '" y="' + avn(topY) + '" width="' + avn(w * 2) +
-    '" height="' + avn(h) + '" rx="' + avn(w * 0.72) + '" fill="' + AV_SKIN2 + '"/>';
+    '" height="' + avn(h) + '" rx="' + avn(w * 0.72) + '" fill="' + sk.mid + '"/>';
   /* 턱 밑 옅은 그늘 */
   s += '<ellipse cx="50" cy="' + avn(topY + 1.2) + '" rx="' + avn(w * 0.94) + '" ry="' + avn(1.6) +
-    '" fill="' + AV_SKIN3 + '" opacity=".55"/>';
+    '" fill="' + sk.deep + '" opacity=".55"/>';
   return s;
 }
 
-function avEars(m) {
+function avEars(m, sk) {
   const rr = avn(m.r * 0.155);
-  return '<circle cx="' + avn(50 - m.r * 0.99) + '" cy="' + avn(m.cy + m.r * 0.14) + '" r="' + rr + '" fill="' + AV_SKIN2 + '"/>' +
-    '<circle cx="' + avn(50 + m.r * 0.99) + '" cy="' + avn(m.cy + m.r * 0.14) + '" r="' + rr + '" fill="' + AV_SKIN2 + '"/>';
+  return '<circle cx="' + avn(50 - m.r * 0.99) + '" cy="' + avn(m.cy + m.r * 0.14) + '" r="' + rr + '" fill="' + sk.mid + '"/>' +
+    '<circle cx="' + avn(50 + m.r * 0.99) + '" cy="' + avn(m.cy + m.r * 0.14) + '" r="' + rr + '" fill="' + sk.mid + '"/>';
 }
 
 /* ─────────── 상의 몸통 ─────────── */
@@ -304,21 +370,49 @@ function avShoe(cx, legW, ankleY, soleY, pal) {
   return s;
 }
 
-function avBottoms(m, pal) {
+function avBottoms(m, pal, sk) {
   const kind = pal.bottom || 'straight';
   const topY = m.hemY - 7;
   let s = '';
+
+  /* 플리츠 스커트 — 타이츠 다리를 깐 뒤 치마를 덮는다 */
+  if (kind === 'pleats') {
+    [1, -1].forEach(function (sd) {
+      s += '<path d="' + avLegShape(50 + sd * m.legX, m.legW * 0.78, m.hemY - 6, m.ankleY + 1, 0.9) +
+        '" fill="' + (pal.tights || sk.base) + '"/>';
+    });
+    const sTop = m.hemY - 9;
+    const sBot = m.kneeY + 3;
+    const wT = m.hipw + 0.8, wB = m.hipw + 7.4;
+    s += '<path d="M' + avn(50 - wT) + ' ' + avn(sTop) + ' L' + avn(50 + wT) + ' ' + avn(sTop) +
+      ' L' + avn(50 + wB) + ' ' + avn(sBot) + ' Q50 ' + avn(sBot + 2.8) + ' ' + avn(50 - wB) + ' ' + avn(sBot) + ' Z" fill="' + pal.pants + '"/>';
+    /* 주름 — 밝고 어두운 면을 번갈아 */
+    for (let pi = 0; pi < 6; pi++) {
+      const k0 = -0.84 + pi * 0.34, k1 = k0 + 0.17;
+      s += '<path d="M' + avn(50 + k0 * wT) + ' ' + avn(sTop + 1) + ' L' + avn(50 + (k0 + 0.05) * wB) + ' ' + avn(sBot - 0.6) +
+        ' L' + avn(50 + (k1 + 0.05) * wB) + ' ' + avn(sBot - 0.6) + ' L' + avn(50 + k1 * wT) + ' ' + avn(sTop + 1) + ' Z" fill="' +
+        (pi % 2 ? pal.pantsDark : pal.light) + '" opacity="' + (pi % 2 ? '.35' : '.45') + '"/>';
+    }
+    s += '<rect x="' + avn(50 - wT - 0.4) + '" y="' + avn(sTop) + '" width="' + avn(wT * 2 + 0.8) +
+      '" height="4.4" rx="1.6" fill="' + pal.pantsDark + '"/>';
+    s += '<rect x="' + avn(50 - wB * 0.92) + '" y="' + avn(sBot - 1.4) + '" width="' + avn(wB * 1.84) +
+      '" height="2.2" fill="' + pal.accent + '" opacity=".55"/>';
+    [1, -1].forEach(function (sd) {
+      s += avShoe(50 + sd * m.legX, m.legW * 0.82, m.ankleY, m.soleY, pal);
+    });
+    return s;
+  }
 
   /* 반바지 — 맨다리를 먼저 깐다 */
   if (kind === 'shorts') {
     [1, -1].forEach(function (sd) {
       s += '<path d="' + avLegShape(50 + sd * m.legX, m.legW * 0.80, m.hemY - 6, m.ankleY + 1, 0.88) +
-        '" fill="' + AV_SKIN + '"/>';
+        '" fill="' + sk.base + '"/>';
     });
   }
 
   const endY = kind === 'shorts' ? m.kneeY + 5 : m.ankleY;
-  const taper = kind === 'jogger' ? 0.86 : kind === 'track' ? 0.92 : 0.95;
+  const taper = kind === 'jogger' ? 0.86 : kind === 'track' ? 0.92 : kind === 'wide' ? 1.05 : 0.95;
   [1, -1].forEach(function (sd) {
     s += '<path d="' + avLegShape(50 + sd * m.legX, m.legW, topY, endY, taper) + '" fill="' + pal.pants + '"/>';
   });
@@ -347,6 +441,11 @@ function avBottoms(m, pal) {
     } else if (kind === 'shorts') {
       s += '<rect x="' + avn(x - m.legW * 1.02) + '" y="' + avn(endY - 3.8) + '" width="' + avn(m.legW * 2.04) +
         '" height="3.8" rx="1.2" fill="' + pal.pantsDark + '" opacity=".5"/>';
+    } else if (kind === 'wide') {
+      s += '<path d="M' + avn(x) + ' ' + avn(topY + 3) + ' L' + avn(x) + ' ' + avn(endY - 3) +
+        '" stroke="' + pal.pantsDark + '" stroke-width="1" opacity=".4"/>';
+      s += '<rect x="' + avn(x - m.legW * 1.04) + '" y="' + avn(endY - 3.4) + '" width="' + avn(m.legW * 2.08) +
+        '" height="3.4" rx="1.2" fill="' + pal.pantsDark + '" opacity=".45"/>';
     }
   });
 
@@ -384,16 +483,16 @@ function avArms(m, pal) {
   return s;
 }
 
-function avHands(m) {
+function avHands(m, sk) {
   const rr = avn(m.armW * 0.46);
-  return '<circle cx="' + avn(50 - m.armX) + '" cy="' + avn(m.armY) + '" r="' + rr + '" fill="' + AV_SKIN + '"/>' +
-    '<circle cx="' + avn(50 + m.armX) + '" cy="' + avn(m.armY) + '" r="' + rr + '" fill="' + AV_SKIN + '"/>';
+  return '<circle cx="' + avn(50 - m.armX) + '" cy="' + avn(m.armY) + '" r="' + rr + '" fill="' + sk.base + '"/>' +
+    '<circle cx="' + avn(50 + m.armX) + '" cy="' + avn(m.armY) + '" r="' + rr + '" fill="' + sk.base + '"/>';
 }
 
 /* ─────────── 옷 뒤에 깔리는 것 (후드) ─────────── */
 function avStyleBehind(style, m, pal) {
-  if (style !== 'hoodie' && style !== 'anorak') return '';
-  const big = style === 'hoodie' ? 1 : 0.82;
+  if (style !== 'hoodie' && style !== 'anorak' && style !== 'padded') return '';
+  const big = style === 'hoodie' ? 1 : style === 'padded' ? 1.12 : 0.82;
   const L = 50 - m.shw - 2 * big;
   const R = 50 + m.shw + 2 * big;
   const top = m.shoulderY - 9 * big;
@@ -499,8 +598,111 @@ function avStyleFront(style, m, pal, torsoD, uid) {
     s += '<rect x="' + avn(cx - hipw + 1.6) + '" y="' + avn(hem - 4.4) + '" width="' + avn(hipw * 2 - 3.2) +
       '" height="4.4" rx="1.4" fill="' + pal.light + '"/>';
 
+  } else if (style === 'sweatshirt') {
+    /* 맨투맨 — 밑단 리브 · 목선 · 작은 가슴 로고 */
+    s += '<rect x="' + avn(cx - hipw + 1.2) + '" y="' + avn(hem - 6) + '" width="' + avn(hipw * 2 - 2.4) +
+      '" height="6" rx="1.8" fill="' + pal.dark + '" opacity=".5"/>';
+    s += '<path d="M' + avn(cx - hipw + 1.2) + ' ' + avn(hem - 3) + ' L' + avn(cx + hipw - 1.2) + ' ' + avn(hem - 3) +
+      '" stroke="' + pal.light + '" stroke-width="1" opacity=".5"/>';
+    s += '<path d="M' + avn(cx - nw - 3.4) + ' ' + avn(sy + 1.5) + ' Q' + avn(cx) + ' ' + avn(sy + 9) + ' ' + avn(cx + nw + 3.4) + ' ' + avn(sy + 1.5) +
+      '" stroke="' + pal.dark + '" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
+    s += '<path d="M' + avn(cx - 7.4) + ' ' + avn(my - 6) + ' L' + avn(cx - 7.4) + ' ' + avn(my + 3) + ' Q' + avn(cx) + ' ' + avn(my + 8.5) + ' ' + avn(cx + 7.4) + ' ' + avn(my + 3) +
+      ' L' + avn(cx + 7.4) + ' ' + avn(my - 6) + '" stroke="' + pal.dark + '" stroke-width="1.2" fill="none" opacity=".4"/>';
+    s += '<circle cx="' + avn(cx - shw * 0.42) + '" cy="' + avn(sy + 12) + '" r="3" fill="' + pal.accent + '" opacity=".9"/>';
+    s += '<path d="M' + avn(cx - shw * 0.42 - 1.6) + ' ' + avn(sy + 12) + ' h3.2 M' + avn(cx - shw * 0.42) + ' ' + avn(sy + 10.4) + ' v3.2' +
+      '" stroke="' + pal.dark + '" stroke-width=".9" opacity=".8"/>';
+
+  } else if (style === 'knitvest') {
+    /* 니트 조끼 — 셔츠 위에 V넥 조끼, 밑단 리브 */
+    const vy = sy + 20;
+    s += '<path d="M' + avn(cx - shw - 1) + ' ' + avn(sy + 6) + ' L' + avn(cx - 5.6) + ' ' + avn(vy) +
+      ' L' + avn(cx - 5.6) + ' ' + avn(hem) + ' L' + avn(cx - shw - 1) + ' ' + avn(hem) + ' Z" fill="' + pal.main + '"/>';
+    s += '<path d="M' + avn(cx + shw + 1) + ' ' + avn(sy + 6) + ' L' + avn(cx + 5.6) + ' ' + avn(vy) +
+      ' L' + avn(cx + 5.6) + ' ' + avn(hem) + ' L' + avn(cx + shw + 1) + ' ' + avn(hem) + ' Z" fill="' + pal.main + '"/>';
+    s += '<path d="M' + avn(cx - shw - 1) + ' ' + avn(sy + 6) + ' L' + avn(cx - 5.6) + ' ' + avn(vy) + ' L' + avn(cx + 5.6) + ' ' + avn(vy) +
+      ' L' + avn(cx + shw + 1) + ' ' + avn(sy + 6) + '" fill="none" stroke="' + pal.dark + '" stroke-width="2" opacity=".55" stroke-linejoin="round"/>';
+    s += '<path d="M' + avn(cx - shw + 1.6) + ' ' + avn(hem - 5.4) + ' L' + avn(cx + shw - 1.6) + ' ' + avn(hem - 5.4) +
+      '" stroke="' + pal.dark + '" stroke-width="1.4" opacity=".5"/>';
+    s += '<path d="M' + avn(cx - 3.2) + ' ' + avn(sy + 5) + ' L' + avn(cx - 3.2) + ' ' + avn(hem - 6) + ' M' + avn(cx + 3.2) + ' ' + avn(sy + 5) + ' L' + avn(cx + 3.2) + ' ' + avn(hem - 6) +
+      '" stroke="' + pal.light + '" stroke-width="1.6" opacity=".95"/>';
+    s += '<circle cx="' + avn(cx) + '" cy="' + avn(my) + '" r="1.7" fill="' + pal.accent + '"/>';
+    s += '<circle cx="' + avn(cx) + '" cy="' + avn(my + 9) + '" r="1.7" fill="' + pal.accent + '"/>';
+
+  } else if (style === 'shirtslacks') {
+    /* 셔츠 — 단추 여밈 · 가슴 포켓 */
+    s += '<path d="M' + avn(cx) + ' ' + avn(sy + 4) + ' L' + avn(cx) + ' ' + avn(hem - 1) +
+      '" stroke="' + pal.dark + '" stroke-width="1.1" opacity=".45"/>';
+    for (let i = 0; i < 4; i++) {
+      s += '<circle cx="' + avn(cx + 1.6) + '" cy="' + avn(sy + 13 + i * 8) + '" r="1.3" fill="' + pal.accent + '" opacity=".85"/>';
+    }
+    s += '<rect x="' + avn(cx - shw * 0.62) + '" y="' + avn(sy + 13) + '" width="7" height="8" rx="1.4" fill="none" stroke="' + pal.dark + '" stroke-width="1" opacity=".55"/>';
+    s += '<rect x="' + avn(cx - hipw + 1.4) + '" y="' + avn(hem - 4.6) + '" width="' + avn(hipw * 2 - 2.8) +
+      '" height="4.6" rx="1.4" fill="' + pal.dark + '" opacity=".3"/>';
+
+  } else if (style === 'jumper') {
+    /* 바람막이 — 지퍼 · 가슴 반사띠 · 밴딩 */
+    s += '<path d="M' + avn(cx) + ' ' + avn(sy + 3) + ' L' + avn(cx) + ' ' + avn(hem - 4) +
+      '" stroke="' + pal.dark + '" stroke-width="1.8" opacity=".75"/>';
+    s += '<path d="M' + avn(cx - shw + 2) + ' ' + avn(sy + 14) + ' L' + avn(cx + shw - 2) + ' ' + avn(sy + 14) +
+      '" stroke="' + pal.accent + '" stroke-width="3" opacity=".9"/>';
+    s += '<path d="M' + avn(cx - shw + 2) + ' ' + avn(sy + 19) + ' L' + avn(cx + shw - 2) + ' ' + avn(sy + 19) +
+      '" stroke="' + pal.dark + '" stroke-width="1" opacity=".5"/>';
+    s += '<rect x="' + avn(cx - hipw + 1.2) + '" y="' + avn(hem - 5) + '" width="' + avn(hipw * 2 - 2.4) +
+      '" height="5" rx="1.6" fill="' + pal.dark + '" opacity=".55"/>';
+    s += '<circle cx="' + avn(cx) + '" cy="' + avn(sy + 5) + '" r="1.8" fill="' + pal.light + '"/>';
+
+  } else if (style === 'teeshorts') {
+    /* 반팔 티 — 목선 · 가슴 프린트 */
+    s += '<path d="M' + avn(cx - nw - 3.6) + ' ' + avn(sy + 1) + ' Q' + avn(cx) + ' ' + avn(sy + 9.5) + ' ' + avn(cx + nw + 3.6) + ' ' + avn(sy + 1) +
+      '" stroke="' + pal.dark + '" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>';
+    s += '<circle cx="' + avn(cx) + '" cy="' + avn(my - 2) + '" r="5.2" fill="none" stroke="' + pal.accent + '" stroke-width="1.8" opacity=".9"/>';
+    s += '<path d="M' + avn(cx - 3) + ' ' + avn(my - 2) + ' L' + avn(cx + 3) + ' ' + avn(my - 2) +
+      '" stroke="' + pal.accent + '" stroke-width="1.6" opacity=".9"/>';
+    s += '<rect x="' + avn(cx - hipw + 1.4) + '" y="' + avn(hem - 3.4) + '" width="' + avn(hipw * 2 - 2.8) +
+      '" height="3.4" rx="1.2" fill="' + pal.dark + '" opacity=".22"/>';
+
+  } else if (style === 'pleats') {
+    /* 짧은 소매 톱 + 리본 클립 */
+    s += '<path d="M' + avn(cx - nw - 3.6) + ' ' + avn(sy + 1) + ' Q' + avn(cx) + ' ' + avn(sy + 9.5) + ' ' + avn(cx + nw + 3.6) + ' ' + avn(sy + 1) +
+      '" stroke="' + pal.dark + '" stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".65"/>';
+    s += '<path d="M' + avn(cx - hipw + 1.2) + ' ' + avn(hem - 3.6) + ' Q' + avn(cx) + ' ' + avn(hem + 0.6) + ' ' + avn(cx + hipw - 1.2) + ' ' + avn(hem - 3.6) +
+      '" stroke="' + pal.dark + '" stroke-width="1.6" fill="none" opacity=".35"/>';
+    s += '<circle cx="' + avn(cx) + '" cy="' + avn(sy + 5.5) + '" r="1.9" fill="' + pal.accent + '"/>';
+    s += '<path d="M' + avn(cx - 2.6) + ' ' + avn(sy + 7.4) + ' L' + avn(cx - 4.4) + ' ' + avn(sy + 12) + ' M' + avn(cx + 2.6) + ' ' + avn(sy + 7.4) + ' L' + avn(cx + 4.4) + ' ' + avn(sy + 12) +
+      '" stroke="' + pal.accent + '" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>';
+
+  } else if (style === 'denimjkt') {
+    /* 데님 재킷 — 단추 · 가슴 포켓 2 · 요크 */
+    s += '<path d="M' + avn(cx - shw) + ' ' + avn(sy + 9) + ' Q50 ' + avn(sy + 14) + ' ' + avn(cx + shw) + ' ' + avn(sy + 9) +
+      '" stroke="' + pal.dark + '" stroke-width="1.1" fill="none" opacity=".5"/>';
+    s += '<path d="M' + avn(cx) + ' ' + avn(sy + 3) + ' L' + avn(cx) + ' ' + avn(hem - 4) +
+      '" stroke="' + pal.light + '" stroke-width="1.4" opacity=".7"/>';
+    for (let i = 0; i < 3; i++) {
+      s += '<circle cx="' + avn(cx + 1.8) + '" cy="' + avn(sy + 14 + i * 11) + '" r="1.4" fill="' + pal.accent + '"/>';
+    }
+    s += '<rect x="' + avn(cx - shw * 0.72) + '" y="' + avn(sy + 17) + '" width="7.4" height="8" rx="1.2" fill="none" stroke="' + pal.light + '" stroke-width="1" opacity=".65"/>';
+    s += '<rect x="' + avn(cx + shw * 0.72 - 7.4) + '" y="' + avn(sy + 17) + '" width="7.4" height="8" rx="1.2" fill="none" stroke="' + pal.light + '" stroke-width="1" opacity=".65"/>';
+    s += '<rect x="' + avn(cx - hipw + 1.3) + '" y="' + avn(hem - 4.6) + '" width="' + avn(hipw * 2 - 2.6) +
+      '" height="4.6" rx="1.4" fill="' + pal.dark + '" opacity=".45"/>';
+
+  } else if (style === 'padded') {
+    /* 숏패딩 — 가로 퀼팅 · 지퍼 · 넓은 카라 */
+    s += '<defs><clipPath id="' + uid + 'c"><path d="' + torsoD + '"/></clipPath></defs>';
+    s += '<g clip-path="url(#' + uid + 'c)">';
+    for (let i = 0; i < 4; i++) {
+      const yy = sy + 12 + i * 13;
+      s += '<path d="M' + avn(cx - shw - 2) + ' ' + avn(yy) + ' Q50 ' + avn(yy + 3) + ' ' + avn(cx + shw + 2) + ' ' + avn(yy) +
+        '" stroke="' + pal.dark + '" stroke-width="1.3" fill="none" opacity=".45"/>';
+      s += '<path d="M' + avn(cx - shw - 2) + ' ' + avn(yy - 2.6) + ' Q50 ' + avn(yy + 0.4) + ' ' + avn(cx + shw + 2) + ' ' + avn(yy - 2.6) +
+        '" stroke="' + pal.light + '" stroke-width="1.4" fill="none" opacity=".55"/>';
+    }
+    s += '</g>';
+    s += '<path d="M' + avn(cx) + ' ' + avn(sy + 5) + ' L' + avn(cx) + ' ' + avn(hem) +
+      '" stroke="' + pal.dark + '" stroke-width="1.7" opacity=".7"/>';
+    s += '<path d="M' + avn(cx - nw - 7) + ' ' + avn(sy - 3) + ' Q' + avn(cx) + ' ' + avn(sy + 10) + ' ' + avn(cx + nw + 7) + ' ' + avn(sy - 3) +
+      '" stroke="' + pal.dark + '" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".85"/>';
+
   } else {
-    /* anorak */
     s += '<path d="M' + avn(cx) + ' ' + avn(sy + 3) + ' L' + avn(cx) + ' ' + avn(sy + 17) +
       '" stroke="' + pal.dark + '" stroke-width="2.3" stroke-linecap="round"/>';
     s += '<circle cx="' + avn(cx) + '" cy="' + avn(sy + 18.5) + '" r="1.9" fill="' + pal.accent + '"/>';
@@ -552,6 +754,31 @@ function avCollar(style, m, pal) {
   }
   if (style === 'overalls') {
     return '<path d="' + rim + '" stroke="' + avShade(pal.light, 0.94) + '" stroke-width="' + lw + '" fill="none" stroke-linecap="round"/>';
+  }
+  if (style === 'sweatshirt' || style === 'teeshorts' || style === 'pleats') {
+    return '<path d="' + rim + '" stroke="' + pal.dark + '" stroke-width="' + avn(Number(lw) + .6) + '" fill="none" stroke-linecap="round"/>';
+  }
+  if (style === 'knitvest') {
+    return '<path d="' + rim + '" stroke="' + pal.light + '" stroke-width="' + lw + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + avn(cx - w + 0.4) + ' ' + avn(y - 3.2) + ' L' + avn(cx - 1.6) + ' ' + avn(y + 10) +
+      ' L' + avn(cx - w - 1.8) + ' ' + avn(y + 3.4) + ' Z" fill="' + pal.light + '" stroke="' + pal.dark +
+      '" stroke-width=".8" stroke-linejoin="round"/>' +
+      '<path d="M' + avn(cx + w - 0.4) + ' ' + avn(y - 3.2) + ' L' + avn(cx + 1.6) + ' ' + avn(y + 10) +
+      ' L' + avn(cx + w + 1.8) + ' ' + avn(y + 3.4) + ' Z" fill="' + pal.light + '" stroke="' + pal.dark +
+      '" stroke-width=".8" stroke-linejoin="round"/>';
+  }
+  if (style === 'shirtslacks' || style === 'denimjkt') {
+    const col = style === 'denimjkt' ? pal.dark : pal.light;
+    return '<path d="' + rim + '" stroke="' + col + '" stroke-width="' + lw + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + avn(cx - w + 0.6) + ' ' + avn(y - 3.6) + ' L' + avn(cx - 1.4) + ' ' + avn(y + 10) +
+      ' L' + avn(cx - w - 1.7) + ' ' + avn(y + 3.5) + ' Z" fill="' + col + '" stroke="' + pal.dark +
+      '" stroke-width=".8" stroke-linejoin="round"/>' +
+      '<path d="M' + avn(cx + w - 0.6) + ' ' + avn(y - 3.6) + ' L' + avn(cx + 1.4) + ' ' + avn(y + 10) +
+      ' L' + avn(cx + w + 1.7) + ' ' + avn(y + 3.5) + ' Z" fill="' + col + '" stroke="' + pal.dark +
+      '" stroke-width=".8" stroke-linejoin="round"/>';
+  }
+  if (style === 'jumper' || style === 'padded') {
+    return '<path d="' + rim + '" stroke="' + pal.dark + '" stroke-width="' + avn(Number(lw) + 2) + '" fill="none" stroke-linecap="round"/>';
   }
   return '<path d="' + rim + '" stroke="' + pal.dark + '" stroke-width="' + lw + '" fill="none" stroke-linecap="round"/>';
 }
@@ -719,7 +946,7 @@ function avHairBack(a, cx, hy, r, col) {
 }
 
 /* 얼굴 위에 얹는 앞머리 · 옆머리 */
-function avHairFront(a, cx, hy, r, col) {
+function avHairFront(a, cx, hy, r, col, sk) {
   const sh = avShade(col, 0.76);
   const hi = avShade(col, 1.5);
   let s = '';
@@ -761,7 +988,7 @@ function avHairFront(a, cx, hy, r, col) {
       ' L' + avn(cx + r * 0.38) + ' ' + avn(hy - r * 0.3) +
       ' C' + avn(cx + r * 0.24) + ' ' + avn(hy - r * 0.42) + ' ' + avn(cx + r * 0.1) + ' ' + avn(hy - r * 0.66) + ' ' + avn(cx + r * 0.05) + ' ' + avn(hy - r * 0.92) + ' Z" fill="' + col + '"/>';
     // 가운데 가르마 — 살결이 드러나는 가는 틈
-    s += '<path d="M' + avn(cx + r * 0.01) + ' ' + avn(hy - r * 0.96) + ' L' + avn(cx + r * 0.02) + ' ' + avn(hy - r * 0.6) + '" stroke="' + AV_SKIN + '" stroke-width="' + avn(r * 0.05) + '" stroke-linecap="round"/>';
+    s += '<path d="M' + avn(cx + r * 0.01) + ' ' + avn(hy - r * 0.96) + ' L' + avn(cx + r * 0.02) + ' ' + avn(hy - r * 0.6) + '" stroke="' + sk.base + '" stroke-width="' + avn(r * 0.05) + '" stroke-linecap="round"/>';
     // 층이 진 머리카락 선
     s += '<path d="M' + avn(cx + r * 0.74) + ' ' + avn(hy - r * 0.78) + ' C' + avn(cx + r * 0.9) + ' ' + avn(hy - r * 0.5) + ' ' + avn(cx + r * 0.94) + ' ' + avn(hy - r * 0.28) + ' ' + avn(cx + r * 0.86) + ' ' + avn(hy - r * 0.12) +
       '" stroke="' + sh + '" stroke-width="' + avn(r * 0.07) + '" fill="none" stroke-linecap="round" opacity=".5"/>';
@@ -965,7 +1192,7 @@ function avHairFront(a, cx, hy, r, col) {
       ' C' + avn(cx - r * 0.86) + ' ' + avn(hy - r * 0.56) + ' ' + avn(cx - r * 0.48) + ' ' + avn(hy - r * 0.68) + ' ' + avn(cx - r * 0.1) + ' ' + avn(hy - r * 0.62) +
       ' C' + avn(cx + r * 0.02) + ' ' + avn(hy - r * 0.86) + ' ' + avn(cx + r * 0.1) + ' ' + avn(hy - r * 1.02) + ' ' + avn(cx + r * 0.14) + ' ' + avn(hy - r * 1.14) + ' Z" fill="' + col + '"/>';
     // 가르마 선 — 살결이 드러나는 가는 틈
-    s += '<path d="M' + avn(cx + r * 0.21) + ' ' + avn(hy - r * 1.12) + ' L' + avn(cx + r * 0.15) + ' ' + avn(hy - r * 0.58) + '" stroke="' + AV_SKIN + '" stroke-width="' + avn(r * 0.055) + '" stroke-linecap="round"/>';
+    s += '<path d="M' + avn(cx + r * 0.21) + ' ' + avn(hy - r * 1.12) + ' L' + avn(cx + r * 0.15) + ' ' + avn(hy - r * 0.58) + '" stroke="' + sk.base + '" stroke-width="' + avn(r * 0.055) + '" stroke-linecap="round"/>';
     // 넘긴 결의 광택과 그늘
     s += '<path d="M' + avn(cx + r * 0.42) + ' ' + avn(hy - r * 0.98) + ' C' + avn(cx + r * 0.72) + ' ' + avn(hy - r * 0.82) + ' ' + avn(cx + r * 0.86) + ' ' + avn(hy - r * 0.62) + ' ' + avn(cx + r * 0.88) + ' ' + avn(hy - r * 0.44) + '" stroke="' + hi + '" stroke-width="' + avn(r * 0.07) + '" fill="none" stroke-linecap="round" opacity=".3"/>';
     s += '<path d="M' + avn(cx - r * 0.42) + ' ' + avn(hy - r * 0.92) + ' C' + avn(cx - r * 0.66) + ' ' + avn(hy - r * 0.8) + ' ' + avn(cx - r * 0.8) + ' ' + avn(hy - r * 0.58) + ' ' + avn(cx - r * 0.84) + ' ' + avn(hy - r * 0.34) + '" stroke="' + sh + '" stroke-width="' + avn(r * 0.055) + '" fill="none" stroke-linecap="round" opacity=".4"/>'
@@ -1018,22 +1245,74 @@ function avHairFront(a, cx, hy, r, col) {
   return s;
 }
 
+/* ─────────── 눈 종류 ───────────
+   크기(rx·ry 비율) · 모양(oval/lens/white) · 눈꼬리 각도(a 내꼬리, b 외꼬리) ·
+   반쯤 감은 눈(lid) · 눈썹 기울기(brow)가 눈마다 다르다. */
+const AV_EYES = {
+  round:  { rx: .175, ry: .205, shape: 'oval',  brow: 0 },
+  big:    { rx: .232, ry: .272, shape: 'oval',  brow: -.03 },
+  small:  { rx: .124, ry: .145, shape: 'oval',  brow: .03 },
+  up:     { rx: .205, ry: .170, shape: 'lens',  a: .12, b: -.62, brow: .11 },
+  down:   { rx: .205, ry: .170, shape: 'lens',  a: -.06, b: .58, brow: -.13 },
+  thin:   { rx: .228, ry: .098, shape: 'oval',  brow: .05 },
+  sleepy: { rx: .196, ry: .166, shape: 'oval',  lid: .56, brow: -.05 },
+  wide:   { rx: .190, ry: .205, shape: 'white', brow: -.09 }
+};
+
 /* ─────────── 표정 ───────────
    눈·눈썹·입을 크고 선명하게 그려, 무대 위 작은 크기에서도 읽힌다.
+   눈 모양은 학생이 고른 눈 종류를 따르고, 표정은 눈썹과 입으로 만든다.
    성별을 고정하지 않는 톤 유지. */
-function avFace(kind, cx, hy, r) {
+function avFace(kind, cx, hy, r, eyeKind, sk) {
   const ex = r * 0.42;
   const ey = hy + r * 0.10;
   const erx = r * 0.175, ery = r * 0.21;
   const browY = ey - r * 0.46;
   const my = hy + r * 0.62;
   const LIP = '#8a5a4c';
+  const E = AV_EYES[eyeKind] || AV_EYES.round;
+  const skin = sk || AV_SKIN_TONES.peach;
   let s = '';
 
-  const eyeBall = function (x, y, rx, ry) {
-    let e = '<ellipse cx="' + avn(x) + '" cy="' + avn(y) + '" rx="' + avn(rx) + '" ry="' + avn(ry) + '" fill="' + AV_INK + '"/>';
-    e += '<circle cx="' + avn(x + rx * 0.34) + '" cy="' + avn(y - ry * 0.42) + '" r="' + avn(r * 0.05) + '" fill="#ffffff"/>';
-    e += '<circle cx="' + avn(x - rx * 0.3) + '" cy="' + avn(y + ry * 0.36) + '" r="' + avn(r * 0.026) + '" fill="#ffffff" opacity=".75"/>';
+  /* 눈 — 고른 눈 종류의 크기·모양·각도로 그린다.
+     opt.sx/sy: 표정에 따라 조금 더 키우거나 가늘게 */
+  const eyeBall = function (x, y, rx, ry, opt) {
+    const o = opt || {};
+    const rx2 = rx * (E.rx / 0.175) * (o.sx || 1);
+    const ry2 = ry * (E.ry / 0.21) * (o.sy || 1);
+    const outer = (x < cx ? -1 : 1);
+    let e = '';
+    if (o.pale) {
+      e += '<ellipse cx="' + avn(x) + '" cy="' + avn(y) + '" rx="' + avn(rx2 * 1.08) + '" ry="' + avn(ry2 * 1.08) + '" fill="#ffffff"/>';
+    }
+    if (E.shape === 'white') {
+      e += '<circle cx="' + avn(x) + '" cy="' + avn(y) + '" r="' + avn(ry2) + '" fill="#ffffff" stroke="' + AV_INK + '" stroke-width="' + avn(r * 0.042) + '"/>';
+      e += '<circle cx="' + avn(x) + '" cy="' + avn(y + ry2 * 0.08) + '" r="' + avn(ry2 * 0.48) + '" fill="' + AV_INK + '"/>';
+      e += '<circle cx="' + avn(x + ry2 * 0.22) + '" cy="' + avn(y - ry2 * 0.22) + '" r="' + avn(r * 0.048) + '" fill="#ffffff"/>';
+      return e;
+    }
+    if (E.shape === 'lens') {
+      const xi = x - outer * rx2, xo = x + outer * rx2;
+      const yi = y + E.a * ry2, yo = y + E.b * ry2;
+      const d = 'M' + avn(xi) + ' ' + avn(yi) +
+        ' Q' + avn(x) + ' ' + avn(y - ry2 * 1.5) + ' ' + avn(xo) + ' ' + avn(yo) +
+        ' Q' + avn(x) + ' ' + avn(y + ry2 * 0.95) + ' ' + avn(xi) + ' ' + avn(yi) + ' Z';
+      e += '<path d="' + d + '" fill="' + AV_INK + '"/>';
+      e += '<circle cx="' + avn(x + outer * rx2 * 0.3) + '" cy="' + avn(y - ry2 * 0.2) + '" r="' + avn(r * 0.048) + '" fill="#ffffff"/>';
+      e += '<circle cx="' + avn(x - outer * rx2 * 0.34) + '" cy="' + avn(y + ry2 * 0.18) + '" r="' + avn(r * 0.024) + '" fill="#ffffff" opacity=".75"/>';
+      return e;
+    }
+    e += '<ellipse cx="' + avn(x) + '" cy="' + avn(y) + '" rx="' + avn(rx2) + '" ry="' + avn(ry2) + '" fill="' + AV_INK + '"/>';
+    /* 반쯤 감은 눈 — 위쪽을 살색으로 덮고 눈꺼풀 선을 긋는다 */
+    if (E.lid) {
+      const lidY = y - ry2 + ry2 * 2 * E.lid;
+      e += '<rect x="' + avn(x - rx2 - 1.4) + '" y="' + avn(y - ry2 - 1.4) + '" width="' + avn(rx2 * 2 + 2.8) +
+        '" height="' + avn(lidY - (y - ry2) + 1.4) + '" fill="' + (o.lidCol || skin.base) + '"/>';
+      e += '<path d="M' + avn(x - rx2) + ' ' + avn(lidY + 0.2) + ' Q' + avn(x) + ' ' + avn(lidY - ry2 * 0.26) + ' ' + avn(x + rx2) + ' ' + avn(lidY + 0.2) +
+        '" stroke="' + AV_INK + '" stroke-width="' + avn(r * 0.055) + '" fill="none" stroke-linecap="round"/>';
+    }
+    e += '<circle cx="' + avn(x + rx2 * 0.34) + '" cy="' + avn(y - ry2 * 0.42) + '" r="' + avn(r * 0.05) + '" fill="#ffffff"/>';
+    e += '<circle cx="' + avn(x - rx2 * 0.3) + '" cy="' + avn(y + ry2 * 0.36) + '" r="' + avn(r * 0.026) + '" fill="#ffffff" opacity=".75"/>';
     return e;
   };
   const brow = function (x, y, tilt, w) {
@@ -1041,6 +1320,12 @@ function avFace(kind, cx, hy, r) {
     return '<path d="M' + avn(x - hw) + ' ' + avn(y + tilt) + ' Q' + avn(x) + ' ' + avn(y - r * 0.095 + tilt) +
       ' ' + avn(x + hw) + ' ' + avn(y - tilt) + '" stroke="' + AV_INK + '" stroke-width="' + avn(r * 0.095) +
       '" fill="none" stroke-linecap="round" opacity=".92"/>';
+  };
+  /* 눈 종류에 맞춰 눈썹도 같이 올라가고 내려간다 (extra: 표정에 따른 추가 기울기) */
+  const brows = function (dy, extra) {
+    const t = (E.brow || 0) * r + (extra || 0);
+    const y = browY + (dy || 0);
+    return brow(cx - ex, y, t) + brow(cx + ex, y, -t);
   };
   const happyEye = function (x, y) {
     return '<path d="M' + avn(x - r * 0.155) + ' ' + avn(y + r * 0.06) + ' Q' + avn(x) + ' ' + avn(y - r * 0.14) +
@@ -1075,7 +1360,7 @@ function avFace(kind, cx, hy, r) {
   };
 
   if (kind === 'smile') {
-    s += brow(cx - ex, browY, 0) + brow(cx + ex, browY, 0);
+    s += brows(0);
     s += eyeBall(cx - ex, ey, erx, ery) + eyeBall(cx + ex, ey, erx, ery);
     s += blush;
     s += '<path d="M' + avn(cx - r * 0.25) + ' ' + avn(my - r * 0.06) + ' Q' + avn(cx) + ' ' + avn(my + r * 0.34) +
@@ -1083,13 +1368,13 @@ function avFace(kind, cx, hy, r) {
       '" stroke-width="' + avn(r * 0.11) + '" fill="none" stroke-linecap="round"/>';
 
   } else if (kind === 'grin') {
-    s += brow(cx - ex, browY - r * 0.06, 0) + brow(cx + ex, browY - r * 0.06, 0);
-    s += happyEye(cx - ex, ey) + happyEye(cx + ex, ey);
+    s += brows(-r * 0.06);
+    s += eyeBall(cx - ex, ey, erx, ery, { sx: 1.04, sy: 1.02 }) + eyeBall(cx + ex, ey, erx, ery, { sx: 1.04, sy: 1.02 });
     s += blush;
     s += openMouth(r * 0.27, r * 0.36);
 
   } else if (kind === 'wink') {
-    s += brow(cx - ex, browY, 0) + brow(cx + ex, browY - r * 0.08, 0);
+    s += brows(0, -r * 0.02);
     s += eyeBall(cx - ex, ey, erx, ery);
     s += happyEye(cx + ex, ey);
     s += blush;
@@ -1098,24 +1383,15 @@ function avFace(kind, cx, hy, r) {
       '" stroke-width="' + avn(r * 0.1) + '" fill="none" stroke-linecap="round"/>';
 
   } else if (kind === 'focus') {
-    s += brow(cx - ex, browY + r * 0.03, r * 0.1) + brow(cx + ex, browY + r * 0.03, -r * 0.1);
-    s += '<ellipse cx="' + avn(cx - ex) + '" cy="' + avn(ey) + '" rx="' + avn(erx * 1.05) + '" ry="' + avn(ery * 0.58) +
-      '" fill="' + AV_INK + '"/>';
-    s += '<ellipse cx="' + avn(cx + ex) + '" cy="' + avn(ey) + '" rx="' + avn(erx * 1.05) + '" ry="' + avn(ery * 0.58) +
-      '" fill="' + AV_INK + '"/>';
-    s += '<circle cx="' + avn(cx - ex + erx * 0.3) + '" cy="' + avn(ey - ery * 0.2) + '" r="' + avn(r * 0.038) + '" fill="#fff"/>';
-    s += '<circle cx="' + avn(cx + ex + erx * 0.3) + '" cy="' + avn(ey - ery * 0.2) + '" r="' + avn(r * 0.038) + '" fill="#fff"/>';
+    s += brows(r * 0.03, r * 0.11);
+    s += eyeBall(cx - ex, ey, erx, ery, { sy: 0.56 }) + eyeBall(cx + ex, ey, erx, ery, { sy: 0.56 });
     s += '<path d="M' + avn(cx - r * 0.17) + ' ' + avn(my + r * 0.04) + ' L' + avn(cx + r * 0.17) + ' ' + avn(my + r * 0.04) +
       '" stroke="' + LIP + '" stroke-width="' + avn(r * 0.1) + '" stroke-linecap="round"/>';
 
   } else if (kind === 'wow') {
-    s += brow(cx - ex, browY - r * 0.1, 0) + brow(cx + ex, browY - r * 0.1, 0);
-    s += '<circle cx="' + avn(cx - ex) + '" cy="' + avn(ey) + '" r="' + avn(r * 0.19) + '" fill="#ffffff" stroke="' + AV_INK +
-      '" stroke-width="' + avn(r * 0.045) + '"/>';
-    s += '<circle cx="' + avn(cx + ex) + '" cy="' + avn(ey) + '" r="' + avn(r * 0.19) + '" fill="#ffffff" stroke="' + AV_INK +
-      '" stroke-width="' + avn(r * 0.045) + '"/>';
-    s += '<circle cx="' + avn(cx - ex) + '" cy="' + avn(ey) + '" r="' + avn(r * 0.085) + '" fill="' + AV_INK + '"/>';
-    s += '<circle cx="' + avn(cx + ex) + '" cy="' + avn(ey) + '" r="' + avn(r * 0.085) + '" fill="' + AV_INK + '"/>';
+    s += brows(-r * 0.11);
+    s += eyeBall(cx - ex, ey, erx, ery, { pale: true, sx: 1.12, sy: 1.12 }) +
+      eyeBall(cx + ex, ey, erx, ery, { pale: true, sx: 1.12, sy: 1.12 });
     s += blush;
     s += '<ellipse cx="' + avn(cx) + '" cy="' + avn(my + r * 0.04) + '" rx="' + avn(r * 0.15) + '" ry="' + avn(r * 0.19) +
       '" fill="#a85452"/>';
@@ -1124,17 +1400,17 @@ function avFace(kind, cx, hy, r) {
     s += sparkle(cx + r * 0.86, hy - r * 0.72, 0.11) + sparkle(cx - r * 1.14, hy - r * 0.5, 0.08);
 
   } else if (kind === 'tongue') {
-    s += brow(cx - ex, browY - r * 0.02, 0) + brow(cx + ex, browY + r * 0.04, 0);
+    s += brows(-r * 0.02, r * 0.02);
     s += happyEye(cx - ex, ey);
-    s += eyeBall(cx + ex, ey, erx * 0.98, ery * 0.98);
+    s += eyeBall(cx + ex, ey, erx, ery, { sx: 0.98 });
     s += blush;
     s += openMouth(r * 0.24, r * 0.3);
     s += '<ellipse cx="' + avn(cx + r * 0.04) + '" cy="' + avn(my + r * 0.26) + '" rx="' + avn(r * 0.115) + '" ry="' + avn(r * 0.13) +
       '" fill="#e08f8c" stroke="#a85452" stroke-width="' + avn(r * 0.03) + '"/>';
 
   } else if (kind === 'pout') {
-    s += brow(cx - ex, browY + r * 0.04, -r * 0.07) + brow(cx + ex, browY + r * 0.04, r * 0.07);
-    s += eyeBall(cx - ex, ey, erx * 0.94, ery * 0.94) + eyeBall(cx + ex, ey, erx * 0.94, ery * 0.94);
+    s += brows(r * 0.04, -r * 0.08);
+    s += eyeBall(cx - ex, ey, erx, ery, { sx: 0.94 }) + eyeBall(cx + ex, ey, erx, ery, { sx: 0.94 });
     s += blush;
     s += '<path d="M' + avn(cx - r * 0.13) + ' ' + avn(my + r * 0.09) + ' Q' + avn(cx) + ' ' + avn(my - r * 0.06) +
       ' ' + avn(cx + r * 0.13) + ' ' + avn(my + r * 0.09) + '" stroke="' + LIP +
@@ -1144,7 +1420,7 @@ function avFace(kind, cx, hy, r) {
 
   } else {
     /* star — 반짝이는 눈 */
-    s += brow(cx - ex, browY - r * 0.06, 0) + brow(cx + ex, browY - r * 0.06, 0);
+    s += brows(-r * 0.06);
     s += starEye(cx - ex, ey, 0.22) + starEye(cx + ex, ey, 0.22);
     s += blush;
     s += openMouth(r * 0.24, r * 0.3);
@@ -1161,6 +1437,7 @@ function avSVG(value, opt) {
   const m = avM(a.body);
   const pal = AV_STYLE[a.style] || AV_STYLE.hoodie;
   const hair = AV_HAIR_COLOR[a.hair] || '#302c38';
+  const sk = AV_SKIN_TONES[a.skin] || AV_SKIN_TONES.peach;
   const uid = 'av' + (++AV_UID);
 
   let g = '';
@@ -1168,15 +1445,15 @@ function avSVG(value, opt) {
   g += '<ellipse cx="50" cy="' + avn(m.soleY + 3.4) + '" rx="' + avn(m.hipw + 4.5) + '" ry="3.2" fill="#1e1b4b" opacity=".16"/>';
   g += avHairBack(a, 50, m.cy, m.r, hair);
   g += avStyleBehind(a.style, m, pal);
-  g += avBottoms(m, pal);
-  g += avNeck(m);                 /* 옷보다 먼저 — 옷이 목 아래를 덮는다 */
+  g += avBottoms(m, pal, sk);
+  g += avNeck(m, sk);             /* 옷보다 먼저 — 옷이 목 아래를 덮는다 */
   g += avArms(m, pal);
   g += avTop(m, pal, a, uid);
-  g += avHands(m);
-  g += avEars(m);
-  g += '<ellipse cx="50" cy="' + avn(m.cy) + '" rx="' + avn(m.r) + '" ry="' + avn(m.r * 1.03) + '" fill="' + AV_SKIN + '"/>';
-  g += avFace(a.expr, 50, m.cy, m.r);
-  g += avHairFront(a, 50, m.cy, m.r, hair);
+  g += avHands(m, sk);
+  g += avEars(m, sk);
+  g += '<ellipse cx="50" cy="' + avn(m.cy) + '" rx="' + avn(m.r) + '" ry="' + avn(m.r * 1.03) + '" fill="' + sk.base + '"/>';
+  g += avFace(a.expr, 50, m.cy, m.r, a.eyes, sk);
+  g += avHairFront(a, 50, m.cy, m.r, hair, sk);
 
   const view = o.view || 'full';
   let vb = o.viewBox;
@@ -1240,6 +1517,10 @@ function avSVG(value, opt) {
     myName: '나',
     myAvatar: '🙂',
     me: { u: 0.5, v: 0.5 },
+    myReason: '',          /* 내가 쓴 중간 이유 */
+    midWanted: null,       /* 이유를 쓰면 가려던 중간 위치 */
+    reasonEdit: false,     /* 지금 이유 창이 수정인지 */
+    qn: 0,
     moved: false,
     qText: '',
     qNo: 0,
@@ -1316,6 +1597,79 @@ function avSVG(value, opt) {
       setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 640);
     }
 
+    /* 중간 칸 학생의 이유 말풍선 배치 —
+       캐릭터 머리 위에서 시작해, 이미 놓인 말풍선과 겹치면 한 층씩 위로 올린다.
+       좌우로는 무대 밖으로 나가지 않게 붙잡고, 꼬리는 주인 쪽으로 옮긴다. */
+    function layoutBubbles() {
+      const box = root.getBoundingClientRect();
+      const W = box.width || 1;
+      const H = box.height || 1;
+      const avH = avSize();
+      const items = [];
+      els.forEach(function (el) {
+        const b = el.querySelector('.bub');
+        if (!b || b.hidden) return;
+        items.push({
+          b: b,
+          ax: (parseFloat(el.style.left) || 0) / 100 * W,
+          ay: (parseFloat(el.style.top) || 0) / 100 * H
+        });
+      });
+      if (!items.length) return;
+
+      const placed = [];
+      function hits(r) {
+        for (let i = 0; i < placed.length; i++) {
+          const q = placed[i];
+          if (!(r.x + r.w <= q.x || q.x + q.w <= r.x || r.y + r.h <= q.y || q.y + q.h <= r.y)) return true;
+        }
+        return false;
+      }
+
+      /* 말풍선이 많으면 조금씩 좁게 — 무대 안에 더 많이 들어간다 */
+      root.classList.toggle('bub-dense', items.length > 4);
+
+      items.sort(function (a, b) { return a.ax - b.ax || a.ay - b.ay; });
+      items.forEach(function (it) {
+        const bw = it.b.offsetWidth || 120;
+        const bh = it.b.offsetHeight || 24;
+        const half = bw / 2 + 4;
+        const baseX = clamp(it.ax, half, Math.max(half, W - half));
+        const base = it.ay - avH - 24;      /* 머리(이름표) 바로 위 */
+
+        /* 후보: 머리 위를 중심으로 가까운 칸부터 (대각선·옆 칸 포함) */
+        const cands = [];
+        for (let lv = 0; lv < 18; lv++) {
+          for (let k = -4; k <= 4; k++) {
+            cands.push({ dx: k * (bw * 0.52), dy: lv * (bh + 5) });
+          }
+        }
+        cands.sort(function (a, b) {
+          return (Math.abs(a.dx) + Math.abs(a.dy) * 0.35) - (Math.abs(b.dx) + Math.abs(b.dy) * 0.35);
+        });
+
+        let spot = null;
+        for (let i = 0; i < cands.length && !spot; i++) {
+          const c = cands[i];
+          const by = base - c.dy;
+          if (by - bh < 3 || by > H - 2) continue;
+          const bx = clamp(baseX + c.dx, half, Math.max(half, W - half));
+          const r = { x: bx - half, y: by - bh - 3, w: bw + 8, h: bh + 6 };
+          if (!hits(r)) spot = { bx: bx, by: by, r: r };
+        }
+        if (!spot) {
+          const dir = it.ax < W / 2 ? 1 : -1;
+          const bx2 = clamp(it.ax + dir * (bw * 0.42), half, Math.max(half, W - half));
+          const by = Math.max(bh + 4, base);
+          spot = { bx: bx2, by: by, r: { x: bx2 - half, y: by - bh - 3, w: bw + 8, h: bh + 6 } };
+        }
+        placed.push(spot.r);
+        it.b.style.transform = 'translate(calc(-50% + ' + avn(spot.bx - it.ax) + 'px), ' +
+          avn(spot.by - (it.ay - avH)) + 'px)';
+        it.b.style.setProperty('--tail', avn(clamp(it.ax - spot.bx, -bw / 2 + 14, bw / 2 - 14)) + 'px');
+      });
+    }
+
     function update(list, opts) {
       lastList = list || lastList;
       lastOpts = opts || lastOpts;
@@ -1327,7 +1681,7 @@ function avSVG(value, opt) {
       const base = n >= 30 ? 46 : n >= 24 ? 52 : n >= 16 ? 58 : n >= 9 ? 66 : 78;
       /* 큰 화면(선생님 화면·태블릿)에서는 캐릭터를 더 크게 */
       const box = root.getBoundingClientRect();
-      const k = clamp(Math.min(box.width, box.height) / 460, 1, 1.55);
+      const k = clamp(Math.min(box.width, box.height) / 430, 1, 1.75);
       const size = Math.round(base * k);
       layer.style.setProperty('--av', size + 'px');
 
@@ -1341,7 +1695,8 @@ function avSVG(value, opt) {
           el.innerHTML = '<span class="ring"></span>' +
             '<span class="face"><span class="av-in"></span></span>' +
             '<span class="spk s1">✨</span><span class="spk s2">✨</span><span class="spk s3">✨</span>' +
-            '<span class="nm"></span><span class="me-tag">나</span><span class="mk">✨</span>';
+            '<span class="nm"></span><span class="me-tag">나</span><span class="mk">✨</span>' +
+            '<span class="bub" hidden><b class="bub-tx"></b></span>';
           layer.appendChild(el);
           els.set(p.id, el);
         }
@@ -1356,9 +1711,31 @@ function avSVG(value, opt) {
 
         el.classList.toggle('side-o', p.side === 'O');
         el.classList.toggle('side-x', p.side === 'X');
+        el.classList.toggle('side-m', p.side === 'M');
         el.classList.toggle('me', p.id === lastOpts.me);
         el.classList.toggle('winner', !!p.winner);
         el.classList.toggle('dim', !!(lastOpts.answer && p.side && p.side !== lastOpts.answer));
+
+        /* 말풍선 — 중간에 선 학생의 이유만 띄운다 */
+        const bub = $('.bub', el);
+        if (bub) {
+          const reason = String(p.reason || '').trim();
+          const mine = p.id === lastOpts.me;
+          const show = p.side === 'M' && !!reason;
+          const ask = p.side === 'M' && !reason && mine && lastOpts.phase === 'q';
+          bub.hidden = !(show || ask);
+          bub.classList.toggle('ask', !show && ask);
+          if (show || ask) {
+            const tx = show ? reason : '이유를 적어 주세요';
+            if (bub.dataset.tx !== tx) {
+              bub.dataset.tx = tx;
+              const b = $('.bub-tx', bub);
+              if (b) b.textContent = tx;
+            }
+          } else {
+            bub.dataset.tx = '';
+          }
+        }
 
         const uv = clampUV(p.u, p.v);
         el.style.left = (vert ? uv.v : uv.u) * 100 + '%';
@@ -1368,6 +1745,8 @@ function avSVG(value, opt) {
       els.forEach(function (el, id) {
         if (!seen[id]) { if (el.parentNode) el.parentNode.removeChild(el); els.delete(id); }
       });
+
+      layoutBubbles();
     }
 
     function toUV(clientX, clientY) {
@@ -1413,11 +1792,12 @@ function avSVG(value, opt) {
   }
 
   /* ─────────── 공통 계산 ─────────── */
+  /* O · 중간(M) · X — 가운데 폭(SIDE_O~SIDE_X)은 '애매해요' 구역 */
   function sideOf(u) {
     if (u === null || u === undefined) return null;
     if (u < SIDE_O) return 'O';
     if (u > SIDE_X) return 'X';
-    return null;
+    return 'M';
   }
   function genCode(len) {
     let s = '';
@@ -1519,7 +1899,8 @@ function avSVG(value, opt) {
         u: 0.5,
         v: 0.5,
         score: 0,
-        side: null
+        side: null,
+        reason: ''
       };
       S.players.set(conn.peer, p);
       S.conns.set(conn.peer, conn);
@@ -1544,7 +1925,20 @@ function avSVG(value, opt) {
       p.v = clamp(isFinite(v) ? v : p.v, 0.05, 0.95);
       p.side = sideOf(p.u);
       S.dirty = true;
+      return;
     }
+
+    if (d.t === 'why') {
+      const p = S.players.get(conn.peer);
+      if (!p) return;
+      p.reason = cleanReason(d.r);
+      S.dirty = true;
+    }
+  }
+
+  /* 중간 이유 — 공백만 있으면 없는 것으로 보고, 60자까지 */
+  function cleanReason(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 60);
   }
 
   function rosterMsg() {
@@ -1556,7 +1950,11 @@ function avSVG(value, opt) {
   function tickMsg() {
     const rows = [];
     S.players.forEach(function (p) {
-      rows.push([p.n, Math.round(p.u * 100) / 100, Math.round(p.v * 100) / 100, p.score, p.side === 'O' ? 1 : p.side === 'X' ? 2 : 0]);
+      rows.push([
+        p.n, Math.round(p.u * 100) / 100, Math.round(p.v * 100) / 100, p.score,
+        p.side === 'O' ? 1 : p.side === 'X' ? 2 : p.side === 'M' ? 3 : 0,
+        p.side === 'M' ? (p.reason || '') : ''
+      ]);
     });
     const m = { t: 's', ph: S.phase, pl: rows };
     if (S.phase === 'q' || S.phase === 'r') {
@@ -1580,7 +1978,7 @@ function avSVG(value, opt) {
   }
 
   /* ── 방장 동작 ── */
-  function resetPositions() {
+  function resetPositions(clearReason) {
     const list = [];
     S.players.forEach(function (p) { list.push(p); });
     const n = Math.max(1, list.length);
@@ -1591,7 +1989,8 @@ function avSVG(value, opt) {
       const r = Math.floor(i / cols);
       p.u = 0.40 + ((c + 0.5) / cols) * 0.20;
       p.v = 0.12 + ((r + 0.5) / rows) * 0.76;
-      p.side = null;
+      p.side = 'M';
+      if (clearReason) p.reason = '';
     });
     S.dirty = true;
   }
@@ -1604,7 +2003,7 @@ function avSVG(value, opt) {
     S.phase = 'q';
     S.qAnswer = q.answer === 'X' ? 'X' : 'O';
     S.answer = null;
-    resetPositions();
+    resetPositions(true);          /* 새 문제 — 가운데에서 다시 시작, 이유도 새로 */
     const dur = Number(S.timerSel) || 0;
     S.timer = { dur: dur, endAt: dur ? now() + dur * 1000 : 0 };
     S.dirty = true;
@@ -1689,6 +2088,7 @@ function avSVG(value, opt) {
     S.players.forEach(function (p) {
       out.push({
         id: p.id, name: p.name, avatar: p.avatar, u: p.u, v: p.v, side: p.side,
+        reason: p.reason || '',
         winner: !!(ans && p.side === ans)
       });
     });
@@ -1706,14 +2106,17 @@ function avSVG(value, opt) {
     if (S.phase === 'q') {
       if (S.timer.endAt) {
         const left = Math.ceil(Math.max(0, S.timer.endAt - now()) / 1000);
-        return '⏱ ' + left + '초 · 학생들이 O / X로 이동 중';
+        return '⏱ ' + left + '초 · O / 중간(이유) / X로 이동 중';
       }
-      return '✋ 정답을 기다리는 중 · “정답 공개”를 눌러 주세요';
+      return '✋ 정답을 기다리는 중 · 중간에 선 친구는 이유를 적어요 · “정답 공개”를 눌러 주세요';
     }
     if (S.phase === 'r') {
-      let win = 0;
-      S.players.forEach(function (p) { if (p.side === S.qAnswer) win++; });
-      return '🎉 정답은 ' + S.qAnswer + ' · ' + win + '명이 +10점!';
+      let win = 0, mid = 0;
+      S.players.forEach(function (p) {
+        if (p.side === S.qAnswer) win++;
+        else if (p.side === 'M') mid++;
+      });
+      return '🎉 정답은 ' + S.qAnswer + ' · ' + win + '명이 +10점!' + (mid ? ' · 중간 ' + mid + '명은 점수 없음' : '');
     }
     return S.players.size
       ? '👋 ' + S.players.size + '명 접속 · “출제하기”를 눌러 주세요'
@@ -1723,15 +2126,15 @@ function avSVG(value, opt) {
   function renderHostBar() {
     $('#h-count').textContent = S.players.size;
 
-    let o = 0, x = 0, n = 0;
+    let o = 0, x = 0, m = 0;
     S.players.forEach(function (p) {
       if (p.side === 'O') o++;
       else if (p.side === 'X') x++;
-      else n++;
+      else m++;
     });
     $('#h-o').textContent = o;
     $('#h-x').textContent = x;
-    $('#h-n').textContent = n;
+    $('#h-m').textContent = m;
 
     const st = $('#h-status');
     st.textContent = statusText();
@@ -2064,6 +2467,12 @@ function avSVG(value, opt) {
   function applyTick(m) {
     S.phase = m.ph;
     S.answer = m.ph === 'r' ? (m.ans === 'X' ? 'X' : 'O') : null;
+    /* 새 문제가 나오면 내가 쓴 중간 이유도 처음부터 */
+    if (m.qn && m.qn !== S.qn) {
+      S.qn = m.qn;
+      S.myReason = '';
+      S.midWanted = null;
+    }
     if (m.qt !== undefined) { S.qText = m.qt; S.qNo = m.qn || 1; }
     if (m.ph === 'q') {
       S.timerDur = Number(m.dur) || 0;
@@ -2077,11 +2486,12 @@ function avSVG(value, opt) {
     (m.pl || []).forEach(function (r) {
       const n = r[0];
       const old = S.players.get(n);
-      const p = old || { n: n, name: '학생', avatar: Object.assign({}, AV_DEFAULT), u: 0.5, v: 0.5, score: 0, side: null };
+      const p = old || { n: n, name: '학생', avatar: Object.assign({}, AV_DEFAULT), u: 0.5, v: 0.5, score: 0, side: null, reason: '' };
       p.u = r[1];
       p.v = r[2];
       p.score = r[3];
-      p.side = r[4] === 1 ? 'O' : r[4] === 2 ? 'X' : null;
+      p.side = r[4] === 1 ? 'O' : r[4] === 2 ? 'X' : r[4] === 3 ? 'M' : null;
+      p.reason = r[5] || '';
       next.set(n, p);
     });
     S.players = next;
@@ -2094,14 +2504,16 @@ function avSVG(value, opt) {
       const isMe = p.n === S.myN;
       const u = isMe ? S.me.u : p.u;
       const v = isMe ? S.me.v : p.v;
+      const sd = sideOf(u);
       out.push({
         id: 'p' + p.n,
         name: p.name,
         avatar: p.avatar,
         u: u,
         v: v,
-        side: sideOf(u),
-        winner: !!(ans && sideOf(u) === ans)
+        side: sd,
+        reason: isMe ? S.myReason : (p.reason || ''),
+        winner: !!(ans && sd === ans)
       });
     });
     return out;
@@ -2127,7 +2539,7 @@ function avSVG(value, opt) {
       hint.textContent = '가운데에서 대기!';
       hint.classList.remove('hide');
     } else if (S.phase === 'q') {
-      hint.textContent = '눌러서 이동 · 끌어도 움직여요';
+      hint.textContent = 'O · 중간(이유 필수) · X 로 이동해요';
       hint.classList.toggle('hide', S.moved || S.players.size > 14);
     } else {
       hint.classList.add('hide');
@@ -2173,6 +2585,7 @@ function avSVG(value, opt) {
     }
 
     renderStudentArena();
+    updateMidDock();
   }
 
   function updateStudentTimer() {
@@ -2208,9 +2621,22 @@ function avSVG(value, opt) {
     }
   }
 
-  function moveMe(u, v) {
+  /* 중간 칸은 이유를 적어야만 설 수 있다.
+     이유 없이 가운데로 가려 하면 자리를 옮기지 않고 이유 창을 띄운다. */
+  function moveMe(u, v, soft) {
     if (S.role !== 'student') return;
     const uv = stuArena.clampUV(u, v);
+    if (S.phase === 'q' && sideOf(uv.u) === 'M' && !S.myReason) {
+      S.midWanted = uv;
+      updateMidDock();
+      if (!soft) openReasonSheet(false);
+      return;
+    }
+    applyMe(uv);
+  }
+
+  function applyMe(uv) {
+    S.midWanted = null;        /* 어딘가로 자리를 잡았으니 대기하던 중간 이동은 취소 */
     S.me.u = uv.u;
     S.me.v = uv.v;
     if (!S.moved) {
@@ -2219,7 +2645,101 @@ function avSVG(value, opt) {
       if (hint) hint.classList.add('hide');
     }
     renderStudentArena();
+    updateMidDock();
     queuePos();
+  }
+
+  function sendReason() {
+    if (S.conn && S.conn.open) {
+      try { S.conn.send({ t: 'why', r: S.myReason }); } catch (e) {}
+    }
+  }
+
+  function setReasonErr(msg) {
+    const e = $('#reason-err');
+    if (!e) return;
+    e.textContent = msg || '';
+    e.classList.toggle('on', !!msg);
+  }
+
+  function openReasonSheet() {
+    if (S.role !== 'student') return;
+    const box = $('#modal-reason');
+    if (!box) return;
+    const ta = $('#reason-text');
+    const mid = sideOf(S.me.u) === 'M';
+    if (ta) ta.value = S.myReason || '';
+    const t = $('#reason-title');
+    if (t) t.textContent = (mid && S.myReason) ? '중간 이유 고치기' : '중간에 서는 이유';
+    const sub = $('#reason-sub');
+    if (sub) {
+      sub.textContent = (mid && S.myReason)
+        ? '고친 이유는 선생님 화면 말풍선에도 바로 바뀌어요.'
+        : '답이 애매하다고 생각한 이유를 적어 주세요. 선생님 화면에 말풍선으로 모두 함께 봐요.';
+    }
+    const btn = $('#reason-submit');
+    if (btn) btn.textContent = (mid && S.myReason) ? '이렇게 고치기' : '이유 쓰고 중간에 서기';
+    setReasonErr('');
+    box.hidden = false;
+    setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60);
+  }
+
+  function closeReasonSheet() {
+    const box = $('#modal-reason');
+    if (box) box.hidden = true;
+    S.midWanted = null;
+    updateMidDock();
+  }
+
+  function submitReason(txt) {
+    const r = cleanReason(txt);
+    if (!r) {
+      setReasonErr('이유를 꼭 적어야 중간에 설 수 있어요.');
+      return;
+    }
+    const pend = S.midWanted;
+    S.myReason = r;
+    sendReason();
+    S.midWanted = null;
+    const box = $('#modal-reason');
+    if (box) box.hidden = true;
+    if (pend) {
+      applyMe(stuArena.clampUV(pend.u, pend.v));
+    } else if (S.phase === 'q' && sideOf(S.me.u) !== 'M') {
+      applyMe(stuArena.clampUV(0.5, S.me.v));
+    }
+    renderStudent();
+    updateMidDock();
+    toast('이유를 적었어요! 나는 중간에 섰어요 🤔');
+  }
+
+  /* 화면 아래 '중간' 버튼 — 이유 쓰기·고치기 */
+  function updateMidDock() {
+    const dock = $('#s-mid-dock');
+    if (!dock) return;
+    const inQ = S.phase === 'q';
+    dock.hidden = !inQ;
+    if (!inQ) return;
+    const side = sideOf(S.me.u);
+    const mid = side === 'M';
+    const bO = $('#s-go-o'), bX = $('#s-go-x');
+    if (bO) bO.classList.toggle('on', side === 'O');
+    if (bX) bX.classList.toggle('on', side === 'X');
+    dock.classList.toggle('on-mid', mid && !!S.myReason);
+    dock.classList.toggle('need', mid && !S.myReason);
+    const tx = $('#s-mid-tx');
+    const cap = $('#s-mid-cap');
+    if (!tx) return;
+    if (mid && S.myReason) {
+      tx.textContent = S.myReason;
+      if (cap) cap.textContent = '내 이유 · 눌러서 고치기';
+    } else if (mid) {
+      tx.textContent = '이유를 적어야 중간에 설 수 있어요';
+      if (cap) cap.textContent = '중간에 서 있는 중 · 이유 필수';
+    } else {
+      tx.textContent = '애매해요 · 이유 쓰고 중간으로';
+      if (cap) cap.textContent = '답이 애매하면 중간';
+    }
   }
 
   function studentLost() {
@@ -2238,6 +2758,10 @@ function avSVG(value, opt) {
     S.players = new Map();
     S.myN = null;
     S.phase = 'lobby';
+    S.myReason = '';
+    S.midWanted = null;
+    const dock = $('#s-mid-dock');
+    if (dock) dock.hidden = true;
     setJoinBusy(false);
     setJoinStatus(hard ? '' : '', false);
     show('join');
@@ -2269,7 +2793,7 @@ function avSVG(value, opt) {
   }
 
   /* ── 캐릭터 고르기 (미리보기 + 4개 탭 × 5개 칩) ── */
-  const AV_VIEW_FOR_TAB = { expr: 'head', hair: 'head', body: 'full', style: 'full' };
+  const AV_VIEW_FOR_TAB = { expr: 'head', eyes: 'head', skin: 'head', hair: 'head', body: 'full', style: 'full' };
 
   function loadSavedAvatar() {
     try {
@@ -2286,7 +2810,8 @@ function avSVG(value, opt) {
   }
 
   function avSummary(a) {
-    return AV_LABEL[a.expr] + ' · ' + AV_LABEL[a.hair] + ' · ' + AV_LABEL[a.body] + ' · ' + AV_LABEL[a.style];
+    return AV_LABEL[a.eyes] + ' · ' + AV_LABEL[a.expr] + ' · ' + AV_LABEL[a.skin] + ' · ' +
+      AV_LABEL[a.hair] + ' · ' + AV_LABEL[a.body] + ' · ' + AV_LABEL[a.style];
   }
 
   function renderAvPreview() {
@@ -2399,7 +2924,7 @@ function avSVG(value, opt) {
 
     function stageMove(e) {
       const uv = stuArena.toUV(e.clientX, e.clientY);
-      moveMe(uv.u, uv.v);
+      moveMe(uv.u, uv.v, true);
     }
 
     stageEl.addEventListener('pointerdown', function (e) {
@@ -2416,7 +2941,12 @@ function avSVG(value, opt) {
       stageMove(e);
     });
     ['pointerup', 'pointercancel'].forEach(function (t) {
-      stageEl.addEventListener(t, function () { dragging = false; });
+      stageEl.addEventListener(t, function () {
+        dragging = false;
+        /* 이유 없이 중간으로 왔으면 손을 뗄 때 이유를 묻는다 */
+        if (t === 'pointerup' && S.midWanted && S.role === 'student') openReasonSheet();
+        if (t === 'pointercancel') S.midWanted = null;
+      });
     });
 
     /* 키보드 */
@@ -2433,8 +2963,57 @@ function avSVG(value, opt) {
       if (key === 'ArrowRight') { if (v) vv += step; else u += step; }
       if (key === 'ArrowUp') { if (v) u -= step; else vv -= step; }
       if (key === 'ArrowDown') { if (v) u += step; else vv += step; }
-      moveMe(u, vv);
+      moveMe(u, vv, false);
     });
+
+    /* 중간 칸 — 이유 쓰기 · 고치기 */
+    const midBtn = $('#s-mid-btn');
+    if (midBtn) {
+      midBtn.addEventListener('click', function () {
+        if (S.role !== 'student') return;
+        openReasonSheet();
+      });
+    }
+    /* O · X 빠른 이동 버튼 (손가락으로 끌지 않아도 한 번에) */
+    const goO = $('#s-go-o');
+    if (goO) {
+      goO.addEventListener('click', function () {
+        if (S.role !== 'student' || S.phase === 'r') return;
+        applyMe(stuArena.clampUV(0.16, S.me.v));
+      });
+    }
+    const goX = $('#s-go-x');
+    if (goX) {
+      goX.addEventListener('click', function () {
+        if (S.role !== 'student' || S.phase === 'r') return;
+        applyMe(stuArena.clampUV(0.84, S.me.v));
+      });
+    }
+    const reasonForm = $('#reason-form');
+    if (reasonForm) {
+      reasonForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitReason($('#reason-text').value);
+      });
+    }
+    const chips = $('#reason-chips');
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        const b = e.target.closest('.rchip');
+        if (!b) return;
+        const ta = $('#reason-text');
+        if (!ta) return;
+        const t = b.dataset.t || '';
+        const cur = ta.value.trim();
+        ta.value = cur ? (cur + ' ' + t).slice(0, 60) : t;
+        setReasonErr('');
+        try { ta.focus(); } catch (er) {}
+      });
+    }
+    const reasonClose = $('#reason-cancel');
+    if (reasonClose) {
+      reasonClose.addEventListener('click', function () { closeReasonSheet(); });
+    }
 
     /* 방장 버튼 */
     $('#btn-copy').addEventListener('click', copyLink);
@@ -2508,8 +3087,26 @@ function avSVG(value, opt) {
       b.addEventListener('click', function () { closeModal(b.dataset.close); });
     });
     $$('.modal').forEach(function (m) {
-      m.addEventListener('click', function (e) { if (e.target === m) m.hidden = true; });
+      m.addEventListener('click', function (e) {
+        if (e.target !== m) return;
+        if (m.id === 'modal-reason') { closeReasonSheet(); return; }
+        m.hidden = true;
+      });
     });
+
+    /* 크게 보기 — 16:9 프로젝터·TV용 (사이드 패널 접기 + 전체화면) */
+    const bigBtn = $('#btn-big');
+    if (bigBtn) {
+      bigBtn.addEventListener('click', function () {
+        const on = document.body.classList.toggle('host-big');
+        bigBtn.textContent = on ? '🖥 원래 화면' : '🖥 크게 보기';
+        try {
+          if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          else if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        } catch (e) {}
+        setTimeout(function () { hostArena.redraw(); }, 160);
+      });
+    }
 
     $('#btn-leave').addEventListener('click', function () {
       if (!window.confirm('방을 닫을까요? 학생들의 연결이 모두 끊어져요.')) return;
