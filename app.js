@@ -22,7 +22,7 @@
    ══════════════════════════════════════════════════════════ */
 const AV_PART = {
   expr: ['smile', 'grin', 'wink', 'focus', 'wow', 'tongue', 'pout', 'star'],
-  eyes: ['round', 'big', 'small', 'up', 'down', 'thin', 'sleepy', 'wide'],
+  eyes: ['circle', 'big', 'small', 'up', 'down', 'thin', 'sleepy', 'wide'],
   skin: ['peach', 'light', 'honey', 'tan', 'deep', 'rose'],
   hair: ['mohawk', 'dread', 'perm', 'twoblock', 'part', 'pomade', 'buzz', 'spiky', 'wolf', 'bob', 'bun', 'wave'],
   body: ['petite', 'slim', 'normal', 'sturdy', 'round', 'tall'],
@@ -42,7 +42,7 @@ const AV_TABS = [
 const AV_LABEL = {
   smile: '미소', grin: '활짝', wink: '윙크', focus: '진지',
   wow: '놀람', tongue: '메롱', pout: '삐죽', star: '반짝',
-  round: '동그란 눈', big: '큰 눈', small: '작은 눈', up: '올라간 눈',
+  circle: '동그란 눈', big: '큰 눈', small: '작은 눈', up: '올라간 눈',
   down: '내려간 눈', thin: '가는 눈', sleepy: '감은 눈', wide: '휘둥그레',
   peach: '복숭아', light: '밝은 살색', honey: '꿀색', tan: '구릿빛',
   deep: '짙은 갈색', rose: '분홍빛',
@@ -58,7 +58,7 @@ const AV_LABEL = {
   teeshorts: '반팔+반바지', pleats: '플리츠 스커트', denimjkt: '데님 재킷', padded: '숏패딩'
 };
 
-const AV_DEFAULT = { expr: 'smile', eyes: 'round', skin: 'peach', hair: 'twoblock', body: 'normal', style: 'hoodie' };
+const AV_DEFAULT = { expr: 'smile', eyes: 'circle', skin: 'peach', hair: 'twoblock', body: 'normal', style: 'hoodie' };
 
 /* 체형 — 머리 반지름(r) · 머리 중심(headCy) · 어깨(shw) · 허리(wst) · 엉덩이(hipw)
    · 상의 밑단(hemY) · 팔 두께(armW) · 목 두께(neck) */
@@ -228,7 +228,7 @@ function normalizeAvatar(v) {
   if (v && typeof v === 'object') {
     return {
       expr: avPick(AV_PART.expr, v.expr, AV_DEFAULT.expr),
-      eyes: avPick(AV_PART.eyes, v.eyes, AV_DEFAULT.eyes),
+      eyes: avPick(AV_PART.eyes, v.eyes === 'round' ? 'circle' : v.eyes, AV_DEFAULT.eyes),
       skin: avPick(AV_PART.skin, v.skin, AV_DEFAULT.skin),
       hair: avHairPick(v.hair),
       body: avPick(AV_PART.body, v.body, AV_DEFAULT.body),
@@ -1249,7 +1249,7 @@ function avHairFront(a, cx, hy, r, col, sk) {
    크기(rx·ry 비율) · 모양(oval/lens/white) · 눈꼬리 각도(a 내꼬리, b 외꼬리) ·
    반쯤 감은 눈(lid) · 눈썹 기울기(brow)가 눈마다 다르다. */
 const AV_EYES = {
-  round:  { rx: .175, ry: .205, shape: 'oval',  brow: 0 },
+  circle: { rx: .175, ry: .205, shape: 'oval',  brow: 0 },
   big:    { rx: .232, ry: .272, shape: 'oval',  brow: -.03 },
   small:  { rx: .124, ry: .145, shape: 'oval',  brow: .03 },
   up:     { rx: .205, ry: .170, shape: 'lens',  a: .12, b: -.62, brow: .11 },
@@ -1270,7 +1270,7 @@ function avFace(kind, cx, hy, r, eyeKind, sk) {
   const browY = ey - r * 0.46;
   const my = hy + r * 0.62;
   const LIP = '#8a5a4c';
-  const E = AV_EYES[eyeKind] || AV_EYES.round;
+  const E = AV_EYES[eyeKind] || AV_EYES.circle;
   const skin = sk || AV_SKIN_TONES.peach;
   let s = '';
 
