@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
    이야기 속으로 · 10단계 성교육 대화 게임
-   교사 브라우저가 방장(호스트)이 되고, 학생은 PeerJS(WebRTC)로
-   직접 연결됩니다. 서버·회원가입 없이 동작해요.
+   진행자 브라우저가 방장(호스트)이 되고, 참여자는 PeerJS(WebRTC)로
+   직접 연결됩니다. 서버와 회원가입 없이 동작합니다.
    ══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -35,69 +35,69 @@
         lines: 'SNS에서 며칠 전부터 말을 걸어 온 사람이 있어요. 오늘은 "너 예쁘다·멋있다"는 말을 하더니, 갑자기 "사진 한 장만 보내 줘. 우리 사이인데."라고 했어요.',
         question: '이 요구에 어떻게 답할까요?',
         choices: [
-          { text: '"우리 사이인데"라는 말에 사진을 보낸다', safe: 'risk', feedback: '한 번 보낸 사진은 되돌릴 수 없어요. 친해 보이는 말도 요구를 정당하게 만들지는 못해요.' },
-          { text: '거절하고 대화를 끝낸 뒤, 차단하고 신고한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 거절은 예의가 아니라 권리이고, 차단·신고로 요구가 이어지는 것을 막을 수 있어요.' },
-          { text: '"우리 사이 아니잖아"라고 웃어넘기고 계속 대화한다', safe: 'warn', feedback: '거절했지만 대화를 이어 가면 요구는 다시 돌아와요. 경계를 알렸다면 대화를 끝내는 편이 안전해요.' },
-          { text: '친구에게 물어보고, 친구가 보내도 된다고 해서 보낸다', safe: 'risk', feedback: '사진을 보내는 결정은 내 몫이고 책임도 나에게 남아요. 친구의 허락은 나를 지켜 주지 않아요.' }
+          { text: '"우리 사이인데"라는 말에 사진을 보낸다', safe: 'risk', feedback: '한 번 보낸 사진은 되돌릴 수 없습니다. 친해 보이는 말도 요구를 정당하게 만들지 못합니다.' },
+          { text: '거절하고 대화를 끝낸 뒤 차단하고 신고한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 거절은 예의가 아니라 권리이고, 차단과 신고로 요구가 이어지는 것을 막을 수 있습니다.' },
+          { text: '"우리 사이 아니잖아"라고 웃어넘기고 계속 대화한다', safe: 'warn', feedback: '거절했지만 대화를 이어 가면 요구는 다시 돌아옵니다. 경계를 알렸다면 대화를 끝내는 편이 안전합니다.' },
+          { text: '지인에게 물어보고, 보내도 된다고 해서 보낸다', safe: 'risk', feedback: '사진을 보내는 결정은 내 몫이고 책임도 나에게 남습니다. 다른 사람의 허락은 나를 지켜 주지 않습니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
-        reactionText: '사진은 보내는 순간 내 손을 떠나요. "우리 사이"라는 말로 경계를 넘으려는 사람일수록, 거절이 나를 지키는 일이에요.',
-        key: '어떤 사진도 요구받아서 보낼 의무는 없어요. 요구 자체가 경계 침범의 신호예요.'
+        reactionText: '"우리 사이"라는 말로 경계를 넘으려는 사람일수록, 거절은 나를 지키는 일이에요. 사진은 보내는 순간 내 손을 떠나요.',
+        key: '어떤 사진도 요구받아서 보낼 의무는 없습니다. 요구 자체가 경계 침범의 신호입니다.'
       },
       {
         id: 2, part: 'digital',
-        title: '단톡방에 올라온 불법촬영물',
+        title: '단체 대화방에 올라온 불법촬영물',
         goal: '보는 것·저장하는 것·보내는 것의 책임을 안다',
         npcName: '하루', mood: 'think',
-        lines: '학급 단톡방에 누군가 불법 촬영물로 보이는 사진을 올리고 웃고 있어요. 친구 몇 명이 이모티콘으로 호응하고, "이거 봤어?"라는 메시지가 이어져요.',
-        question: '이때 나는 어떻게 할까요?',
+        lines: '단체 대화방에 누군가 불법 촬영물로 보이는 사진을 올리고 웃고 있어요. 몇 사람이 이모티콘으로 호응하고, "이거 봤어?"라는 메시지가 이어져요.',
+        question: '이때 나는 어떻게 해야 할까요?',
         choices: [
-          { text: '재미있다며 이모티콘으로 호응한다', safe: 'risk', feedback: '호응은 다음 사진을 부추겨요. 피해자를 향한 조롱이 되고, 나도 가해의 일부가 돼요.' },
-          { text: '사진을 저장해서 다른 친구에게 보낸다', safe: 'risk', feedback: '불법 촬영물은 저장·전송만으로도 처벌 대상이에요. "보여 주려고"라는 말은 이유가 되지 못해요.' },
-          { text: '저장·전송하지 않고, 방장과 선생님께 알리고 신고를 돕는다', safe: 'safe', feedback: '가장 안전한 선택이에요. 피해자를 보호하는 동시에 나를 지키는 일이기도 해요.' },
-          { text: '아무 말 없이 넘어간다', safe: 'warn', feedback: '가해를 키우지는 않지만 피해자는 여전히 혼자예요. 방장에게 알리는 것만으로도 도움이 돼요.' }
+          { text: '재미있다며 이모티콘으로 호응한다', safe: 'risk', feedback: '호응은 다음 사진을 부추깁니다. 피해자를 향한 조롱이 되고, 나도 가해의 일부가 됩니다.' },
+          { text: '사진을 저장해서 다른 사람에게 보낸다', safe: 'risk', feedback: '불법 촬영물은 저장과 전송만으로도 처벌 대상입니다. "보여 주려고"라는 말은 이유가 되지 못합니다.' },
+          { text: '저장·전송하지 않고, 방장에게 알리고 신고를 돕는다', safe: 'safe', feedback: '가장 안전한 선택입니다. 피해자를 보호하는 동시에 나를 지키는 일이기도 합니다.' },
+          { text: '아무 말 없이 넘어간다', safe: 'warn', feedback: '가해를 키우지는 않지만 피해자는 여전히 혼자입니다. 방장에게 알리는 것만으로도 도움이 됩니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
         reactionText: '보는 것, 저장하는 것, 보내는 것 모두 피해를 키워요. 특히 저장과 전송은 나도 가해자가 될 수 있어요.',
-        key: '불법 촬영물은 소지·저장·유포만으로도 처벌 대상이에요. 목격했다면 알리고 신고를 도와요.'
+        key: '불법 촬영물은 소지·저장·유포만으로도 처벌 대상입니다. 목격했다면 알리고 신고를 돕습니다.'
       },
       {
         id: 3, part: 'digital',
         title: '딥페이크 협박 메시지',
         goal: '협박에 돈으로 응하지 않고 증거를 남겨 신고한다',
         npcName: '하루', mood: 'stern',
-        lines: '"네 얼굴로 만든 사진이 있어. 돈 안 보내면 친구들한테 다 뿌린다." 모르는 번호에서 사진 한 장과 함께 메시지가 왔어요. 손이 떨려요.',
+        lines: '"네 얼굴로 만든 사진이 있어. 돈 안 보내면 주변 사람들에게 다 뿌린다." 모르는 번호에서 사진 한 장과 함께 메시지가 왔어요. 손이 떨려요.',
         question: '어떻게 대응할까요?',
         choices: [
-          { text: '무서워서 돈을 보낸다', safe: 'risk', feedback: '돈을 보내도 요구는 멈추지 않아요. 한 번 응하면 계속 요구하게 돼요.' },
-          { text: '화면을 캡처해 증거를 남기고, 112와 디지털성범죄피해자지원센터에 신고한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 캡처가 곧 증거이고, 신고가 요구를 멈추는 길이에요.' },
-          { text: '부모님이 알까 봐 혼자 지우고 잊는다', safe: 'risk', feedback: '혼자 감당하면 협박은 계속돼요. 지우는 것은 증거를 지우는 일이에요.' },
-          { text: '"합성도 처벌된다"고 알려 주며 계속 맞대응한다', safe: 'warn', feedback: '맞대응은 협박범과의 대화를 이어 가요. 증거를 남기고 신고한 뒤 차단하는 편이 안전해요.' }
+          { text: '무서워서 돈을 보낸다', safe: 'risk', feedback: '돈을 보내도 요구는 멈추지 않습니다. 한 번 응하면 계속 요구하게 됩니다.' },
+          { text: '화면을 캡처해 증거를 남기고, 112와 디지털성범죄피해자지원센터에 신고한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 캡처가 곧 증거이고, 신고가 요구를 멈추는 길입니다.' },
+          { text: '알려질까 봐 두려워 혼자 지우고 잊는다', safe: 'risk', feedback: '혼자 감당하면 협박은 계속됩니다. 지우는 것은 증거를 지우는 일입니다.' },
+          { text: '"합성도 처벌된다"고 알려 주며 계속 맞대응한다', safe: 'warn', feedback: '맞대응은 협박범과의 대화를 이어 갑니다. 증거를 남기고 신고한 뒤 차단하는 편이 안전합니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
         reactionText: '돈을 보내도 멈추지 않아요. 캡처가 곧 증거예요. 그리고 혼자 감당하지 않아도 돼요.',
-        key: '협박은 협박한 사람의 범죄예요. 지불이 아니라 증거 보존과 신고가 멈추는 길이에요.'
+        key: '협박은 협박한 사람의 범죄입니다. 지불이 아니라 증거 보존과 신고가 멈추는 길입니다.'
       },
       {
         id: 4, part: 'digital',
         title: '비밀을 요구하는 다정함',
-        goal: '그루밍의 신호를 알아차리고 어른에게 말한다',
+        goal: '그루밍의 신호를 알아차리고 믿을 수 있는 사람에게 알린다',
         npcName: '하루', mood: 'think',
-        lines: '관심을 많이 주던 선배가 "너만 특별해"라며 선물을 주고, 점점 사적인 사진과 단둘의 만남을 요구해요. 그리고 "이건 우리 둘만의 비밀로 하자. 말하면 너만 손해야."라고 했어요.',
+        lines: '관심을 많이 주던 사람이 "너만 특별해"라며 선물을 주고, 점점 사적인 사진과 단둘의 만남을 요구해요. 그리고 "이건 우리 둘만의 비밀로 하자. 말하면 너만 손해야."라고 했어요.',
         question: '이 말을 어떻게 읽어야 할까요?',
         choices: [
-          { text: '나를 아껴 주는 것이니 비밀을 지킨다', safe: 'risk', feedback: '다정함으로 경계를 무너뜨리는 것이 그루밍이에요. 비밀은 나를 고립시켜요.' },
-          { text: '비밀을 요구하는 순간이 위험 신호임을 알고, 믿을 수 있는 어른에게 말한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 말하는 순간 혼자가 아니게 돼요.' },
-          { text: '먼저 만나서 이야기해 본다', safe: 'risk', feedback: '단둘의 만남은 위험을 키워요. 대화로 풀 문제가 아니라 알려야 할 문제예요.' },
-          { text: '선배가 하라는 대로 부모님께 숨긴다', safe: 'risk', feedback: '숨기는 사이 요구는 커져요. 나를 보호해 줄 어른을 멀리 두지 마세요.' }
+          { text: '나를 아껴 주는 것이니 비밀을 지킨다', safe: 'risk', feedback: '다정함으로 경계를 무너뜨리는 것이 그루밍입니다. 비밀은 나를 고립시킵니다.' },
+          { text: '비밀을 요구하는 순간이 위험 신호임을 알고, 믿을 수 있는 사람에게 알린다', safe: 'safe', feedback: '가장 안전한 선택입니다. 말하는 순간 혼자가 아니게 됩니다.' },
+          { text: '먼저 만나서 이야기해 본다', safe: 'risk', feedback: '단둘의 만남은 위험을 키웁니다. 대화로 풀 문제가 아니라 알려야 할 문제입니다.' },
+          { text: '상대가 하라는 대로 주변에 숨긴다', safe: 'risk', feedback: '숨기는 사이 요구는 커집니다. 나를 보호해 줄 사람을 멀리 두지 마세요.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
         reactionText: '아껴 주는 사람은 비밀을 요구하지 않아요. "말하면 너만 손해"는 나를 혼자 만들려는 문장이에요.',
-        key: '그루밍은 신뢰를 쌓아 경계를 무너뜨리는 과정이에요. 비밀 요구는 경고음이에요.'
+        key: '그루밍은 신뢰를 쌓아 경계를 무너뜨리는 과정입니다. 비밀 요구는 경고음입니다.'
       },
       {
         id: 5, part: 'digital',
@@ -107,51 +107,51 @@
         lines: '내 사진이 다른 사이트에 올라간 것을 알았어요. "나 때문에, 내가 조심했어야 했는데"라는 생각만 들어요. 아무에게도 말하지 못했어요.',
         question: '가장 먼저 할 일은 무엇일까요?',
         choices: [
-          { text: '모든 걸 지우고 혼자 견딘다', safe: 'risk', feedback: '혼자 견디면 피해는 계속되고 삭제 지원도 받을 수 없어요.' },
-          { text: '화면·대화·링크·시간을 캡처하고, 믿는 어른과 1366·디지털성범죄피해자지원센터에 도움을 요청한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 캡처가 삭제 지원과 수사의 출발점이 돼요.' },
-          { text: '가해자에게 사과를 요구하며 계속 대화한다', safe: 'risk', feedback: '가해자와의 대화는 2차 피해로 이어질 수 있어요. 증거를 남기고 차단하세요.' },
-          { text: 'SNS에 직접 해명 글을 올린다', safe: 'risk', feedback: '해명은 확산을 부를 수 있어요. 먼저 도움을 받고, 공개 여부는 천천히 정해요.' }
+          { text: '모든 걸 지우고 혼자 견딘다', safe: 'risk', feedback: '혼자 견디면 피해는 계속되고 삭제 지원도 받을 수 없습니다.' },
+          { text: '화면·대화·링크·시간을 캡처하고, 믿을 수 있는 사람과 1366·디지털성범죄피해자지원센터에 도움을 요청한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 캡처가 삭제 지원과 수사의 출발점이 됩니다.' },
+          { text: '가해자에게 사과를 요구하며 계속 대화한다', safe: 'risk', feedback: '가해자와의 대화는 2차 피해로 이어질 수 있습니다. 증거를 남기고 차단하세요.' },
+          { text: 'SNS에 직접 해명 글을 올린다', safe: 'risk', feedback: '해명은 확산을 부를 수 있습니다. 먼저 도움을 받고, 공개 여부는 천천히 정하세요.' }
         ],
         extraAllowed: true,
         reactionExpr: 'smile',
         reactionText: '네 잘못이 아니에요. 지금 필요한 건 사과가 아니라, 네 편에 서 주는 사람들이에요.',
-        key: '증거 보존 → 믿을 수 있는 어른 → 1366·디지털성범죄피해자지원센터(삭제·수사·법률 지원)'
+        key: '증거 보존 → 믿을 수 있는 사람 → 1366·디지털성범죄피해자지원센터(삭제·수사·법률 지원)'
       },
       {
         id: 6, part: 'offline',
-        title: '친한 선배의 손길',
+        title: '친한 사이라도 지켜야 할 경계',
         goal: '친한 사이라도 경계를 분명히 말한다',
         npcName: '하루', mood: 'think',
-        lines: '친한 선배가 어깨와 허리를 자꾸 만져요. "우리 친한데 이 정도는 괜찮지?"라고 웃으며 말해요. 다른 친구들은 아무 말 없이 지나가요.',
-        question: '이때 나는 어떻게 할까요?',
+        lines: '친한 사이라고 생각한 사람이 어깨와 허리를 자꾸 만져요. "우리 친한데 이 정도는 괜찮지?"라고 웃으며 말해요. 주변 사람들은 아무 말 없이 지나가요.',
+        question: '이때 나는 어떻게 해야 할까요?',
         choices: [
-          { text: '관계가 어색해질까 봐 웃으며 넘긴다', safe: 'risk', feedback: '웃어넘기면 괜찮다는 신호로 받아들여져요. 불편함을 느낀 순간 이미 경계 침범이에요.' },
-          { text: '"싫어요, 그만해 주세요"라고 분명히 말하고 자리를 피한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 짧고 분명한 말이 가장 잘 전달돼요.' },
-          { text: '선배 기분을 생각해 나중에 조심히 말한다', safe: 'warn', feedback: '미룰수록 같은 일이 반복돼요. 그 자리에서 말하는 편이 안전해요.' },
-          { text: '다른 친구가 볼 때만 피하고 단둘일 때는 참는다', safe: 'risk', feedback: '단둘일 때 참는 것은 위험을 키워요. 사람이 없을 때 안전은 더 중요해요.' }
+          { text: '관계가 어색해질까 봐 웃으며 넘긴다', safe: 'risk', feedback: '웃어넘기면 괜찮다는 신호로 받아들여집니다. 불편함을 느낀 순간 이미 경계 침범입니다.' },
+          { text: '"싫어요, 그만해 주세요"라고 분명히 말하고 자리를 피한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 짧고 분명한 말이 가장 잘 전달됩니다.' },
+          { text: '상대의 기분을 생각해 나중에 조심히 말한다', safe: 'warn', feedback: '미룰수록 같은 일이 반복됩니다. 그 자리에서 말하는 편이 안전합니다.' },
+          { text: '다른 사람이 볼 때만 피하고 단둘일 때는 참는다', safe: 'risk', feedback: '단둘일 때 참는 것은 위험을 키웁니다. 사람이 없을 때일수록 안전이 더 중요합니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
         reactionText: '친한 사이라도 동의 없는 접촉은 접촉이에요. "괜찮지?"라고 묻는 사람이 아니라, 내가 괜찮은지가 기준이에요.',
-        key: '경계는 내가 정해요. 거절은 관계를 끊는 말이 아니라 지키는 말이에요.'
+        key: '경계는 내가 정합니다. 거절은 관계를 끊는 말이 아니라 지키는 말입니다.'
       },
       {
         id: 7, part: 'offline',
         title: '"장난인데 왜 예민해?"',
         goal: '예민하다는 압박에 흔들리지 않고 거절한다',
         npcName: '하루', mood: 'think',
-        lines: '친구가 성적인 농담과 신체 접촉을 반복해요. "장난인데 왜 예민하게 굴어?" 주변에서도 "그 정도로 삐지냐"고 해요. 나만 이상한 것 같아요.',
+        lines: '지인이 성적인 농담과 신체 접촉을 반복해요. "장난인데 왜 예민하게 굴어?" 주변에서도 "그 정도로 삐지냐"고 해요. 나만 이상한 것 같아요.',
         question: '어떻게 말할까요?',
         choices: [
-          { text: '예민하다는 말에 웃으며 넘긴다', safe: 'risk', feedback: '넘기면 "해도 되는 일"로 굳어져요. 내 불편함은 실제이고, 바뀌어야 할 건 그 행동이에요.' },
-          { text: '"장난이어도 나는 싫어. 다시 하지 마"라고 말하고, 반복되면 어른께 알린다', safe: 'safe', feedback: '가장 안전한 선택이에요. 기준은 장난 여부가 아니라 내가 싫은지예요.' },
-          { text: '나만 예민한가 싶어 참는다', safe: 'risk', feedback: '참는 사이 행동은 계속되고 나는 더 작아져요.' },
-          { text: '친구들 앞에서 똑같이 장난으로 되갚는다', safe: 'risk', feedback: '되갚음은 또 다른 괴롭힘이 돼요. 멈추게 하는 말과 알림이 필요해요.' }
+          { text: '예민하다는 말에 웃으며 넘긴다', safe: 'risk', feedback: '넘기면 해도 되는 일로 굳어집니다. 내 불편함은 실제이고, 바뀌어야 할 것은 그 행동입니다.' },
+          { text: '"장난이어도 나는 싫어. 다시 하지 마"라고 말하고, 반복되면 신고하거나 믿을 수 있는 사람에게 알린다', safe: 'safe', feedback: '가장 안전한 선택입니다. 기준은 장난 여부가 아니라 내가 싫은지입니다.' },
+          { text: '나만 예민한가 싶어 참는다', safe: 'risk', feedback: '참는 사이 행동은 계속되고 나는 더 작아집니다.' },
+          { text: '여러 사람 앞에서 똑같이 장난으로 되갚는다', safe: 'risk', feedback: '되갚음은 또 다른 괴롭힘이 됩니다. 멈추게 하는 말과 알림이 필요합니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
         reactionText: '"예민하다"는 말은 내 감정을 문제 삼는 말이에요. 싫다는 말은 장난 여부와 상관없이 유효해요.',
-        key: '동의는 "싫다고 하지 않아서"가 아니라 "좋다고 말했기 때문에" 성립해요.'
+        key: '동의는 "싫다고 하지 않아서"가 아니라 "좋다고 말했기 때문에" 성립합니다.'
       },
       {
         id: 8, part: 'offline',
@@ -161,28 +161,28 @@
         lines: '잘 모르는 사람들과의 술자리. 취기가 올랐는데 "집까지 태워 줄게"라며 인적 드문 쪽으로 걸어가자고 해요. 휴대폰 배터리는 8%예요.',
         question: '위험 신호를 알아차렸다면 어떻게 할까요?',
         choices: [
-          { text: '예의상 따라간다', safe: 'risk', feedback: '예의보다 안전이 먼저예요. "싫은 사람"이 아니라 "안전한 사람"과 이동해야 해요.' },
-          { text: '자리를 먼저 떠나고, 가족·친구에게 위치와 상황을 알리며 안전하게 귀가한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 미리 정해 둔 규칙이 순간의 판단을 대신해 줘요.' },
-          { text: '조금 더 있다가 상황을 본다', safe: 'risk', feedback: '상황은 좋아지지 않아요. 애매할수록 먼저 빠져나오세요.' },
-          { text: '술을 더 마시고 판단을 맡긴다', safe: 'risk', feedback: '판단력을 잃으면 스스로를 지키기 어려워져요. 잔은 손에 들고 있어도 판단은 맡기지 마세요.' }
+          { text: '예의상 따라간다', safe: 'risk', feedback: '예의보다 안전이 먼저입니다. "싫은 사람"이 아니라 "안전한 사람"과 이동합니다.' },
+          { text: '자리를 먼저 떠나고, 가족·지인에게 위치와 상황을 알리며 안전하게 귀가한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 미리 정해 둔 규칙이 순간의 판단을 대신해 줍니다.' },
+          { text: '조금 더 있다가 상황을 본다', safe: 'risk', feedback: '상황은 좋아지지 않습니다. 애매할수록 먼저 빠져나옵니다.' },
+          { text: '술을 더 마시고 판단을 맡긴다', safe: 'risk', feedback: '판단력을 잃으면 스스로를 지키기 어렵습니다. 잔은 손에 들고 있어도 판단은 맡기지 마세요.' }
         ],
         extraAllowed: true,
         reactionExpr: 'stern',
-        reactionText: '위험은 갑자기 시작되지 않아요. "예의"보다 "안전"이 먼저예요.',
-        key: '위치 공유 · 귀가 시간 · 잔 감시 · 자리 이탈, 미리 정한 규칙이 나를 지켜요.'
+        reactionText: '위험이 갑자기 시작되지는 않아요. "예의"보다 "안전"이 먼저예요.',
+        key: '위치 공유 · 귀가 시간 · 잔 감시 · 자리 이탈, 미리 정한 규칙이 나를 지킵니다.'
       },
       {
         id: 9, part: 'offline',
         title: '목격자로 서 있는 법',
         goal: '안전한 개입과 연대의 방법을 안다',
         npcName: '하루', mood: 'think',
-        lines: '술자리에서 친구가 계속 불편한 표정인데, 옆에 앉은 사람이 팔을 붙잡고 따라가려 해요. 주변은 웃고만 있어요.',
+        lines: '술자리에서 함께 온 사람이 계속 불편한 표정인데, 옆에 앉은 사람이 팔을 붙잡고 따라가려 해요. 주변은 웃고만 있어요.',
         question: '어떻게 개입할까요?',
         choices: [
-          { text: '모르는 척한다', safe: 'risk', feedback: '방관은 피해자를 혼자 남겨요. 작은 행동 하나가 상황을 바꿔요.' },
-          { text: '"얘 나랑 먼저 갈 일 있어"처럼 자연스럽게 불러내고, 함께 귀가·신고로 이어 준다', safe: 'safe', feedback: '가장 안전한 선택이에요. 피해자를 난처하게 만들지 않고 자리를 벗어나게 해요.' },
-          { text: '직접 싸우거나 몰아세운다', safe: 'risk', feedback: '다툼은 2차 피해와 위험을 키워요. 힘보다 방법이 필요해요.' },
-          { text: 'SNS에 올려 알린다', safe: 'risk', feedback: '피해자의 사진과 상황이 퍼질 수 있어요. 동의 없는 공개는 또 다른 피해예요.' }
+          { text: '모르는 척한다', safe: 'risk', feedback: '방관은 피해자를 혼자 남깁니다. 작은 행동 하나가 상황을 바꿉니다.' },
+          { text: '"얘 나랑 먼저 갈 일 있어"처럼 자연스럽게 불러내고, 함께 귀가하거나 신고로 이어 준다', safe: 'safe', feedback: '가장 안전한 선택입니다. 피해자를 난처하게 만들지 않고 자리를 벗어나게 합니다.' },
+          { text: '직접 싸우거나 몰아세운다', safe: 'risk', feedback: '다툼은 2차 피해와 위험을 키웁니다. 힘보다 방법이 필요합니다.' },
+          { text: 'SNS에 올려 알린다', safe: 'risk', feedback: '피해자의 사진과 상황이 퍼질 수 있습니다. 동의 없는 공개는 또 다른 피해입니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'smile',
@@ -194,18 +194,18 @@
         title: '자책 대신 도움 요청',
         goal: '피해자 탓 없이 도움을 연결한다',
         npcName: '하루', mood: 'think',
-        lines: '피해를 겪은 친구가 "내가 조심했어야 했는데"라고 말해요. 아무 말도 떠오르지 않아요.',
+        lines: '피해를 겪은 가까운 사람이 "내가 조심했어야 했는데"라고 말해요. 아무 말도 떠오르지 않아요.',
         question: '뭐라고 말해 줄까요?',
         choices: [
-          { text: '"네가 왜 그랬어"라며 이유를 묻는다', safe: 'risk', feedback: '이유를 묻는 말은 피해자 탓으로 들려요. 가장 먼저 필요한 말은 "네 잘못이 아니야"예요.' },
-          { text: '"네 잘못이 아니야. 네가 원하는 도움을 같이 찾자"라며 어른·기관과 연결한다', safe: 'safe', feedback: '가장 안전한 선택이에요. 공감 다음에 함께 찾는 것이 회복을 도와요.' },
-          { text: '"잊어버려"라며 이야기를 끝낸다', safe: 'risk', feedback: '잊으라는 말은 이야기를 닫아 버려요. 말할 수 있는 자리를 남겨 주세요.' },
-          { text: '"그 사람이 나쁜 사람이야"라고만 말한다', safe: 'warn', feedback: '가해를 짚는 말도 필요하지만, 지금 친구에게 먼저 필요한 건 "네 잘못이 아니야"예요.' }
+          { text: '"네가 왜 그랬어"라며 이유를 묻는다', safe: 'risk', feedback: '이유를 묻는 말은 피해자 탓으로 들립니다. 가장 먼저 필요한 말은 "네 잘못이 아니야"입니다.' },
+          { text: '"네 잘못이 아니야. 네가 원하는 도움을 같이 찾자"라며 믿을 수 있는 사람·기관과 연결한다', safe: 'safe', feedback: '가장 안전한 선택입니다. 공감 다음에 함께 찾는 것이 회복을 돕습니다.' },
+          { text: '"잊어버려"라며 이야기를 끝낸다', safe: 'risk', feedback: '잊으라는 말은 이야기를 닫아 버립니다. 말할 수 있는 자리를 남겨 주세요.' },
+          { text: '"그 사람이 나쁜 사람이야"라고만 말한다', safe: 'warn', feedback: '가해를 짚는 말도 필요하지만, 지금 그 사람에게 먼저 필요한 것은 "네 잘못이 아니야"입니다.' }
         ],
         extraAllowed: true,
         reactionExpr: 'smile',
         reactionText: '가장 먼저 필요한 말은 "네 잘못이 아니야"예요. 그리고 혼자가 아니라는 것.',
-        key: '피해 사실을 말하는 것 자체가 회복의 시작이에요. 112 · 1366 · 디지털성범죄피해자지원센터 · 해바라기센터'
+        key: '피해 사실을 말하는 것 자체가 회복의 시작입니다. 112 · 1366 · 디지털성범죄피해자지원센터 · 해바라기센터'
       }
     ];
   }
@@ -466,10 +466,29 @@
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return defaultScenario();
-      return normalizeScenario(JSON.parse(raw));
+      const list = normalizeScenario(JSON.parse(raw));
+      return refreshLegacyStages(list) || list;
     } catch (e) {
       return defaultScenario();
     }
+  }
+
+  /* 이전 버전에서 쓰던 학교·아동 중심 호칭이 남아 있는 단계만 기본값으로 교체한다.
+     사용자가 직접 고쳐 둔 단계는 그대로 둔다. */
+  const LEGACY_TERMS = /선생님|학생|친구|우리반|교사|학급|수업|어른|선배/;
+  function refreshLegacyStages(list) {
+    const base = defaultScenario();
+    let changed = false;
+    const out = list.map(function (s, i) {
+      const blob = [s.title, s.goal, s.lines, s.question, s.reactionText, s.key]
+        .concat(s.choices.map(function (c) { return c.text + ' ' + c.feedback; }))
+        .join(' ');
+      if (LEGACY_TERMS.test(blob)) { changed = true; return base[i]; }
+      return s;
+    });
+    if (!changed) return null;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) {}
+    return out;
   }
 
   function saveScenario() {
@@ -477,13 +496,13 @@
       localStorage.setItem(STORE_KEY, JSON.stringify(H.scenario));
       const el = $('#edit-state');
       if (el) el.textContent = '자동 저장됨';
-    } catch (e) { /* 저장 공간이 없어도 수업은 진행된다 */ }
+    } catch (e) { /* 저장 공간이 없어도 진행은 된다 */ }
   }
 
   function curStage() { return H.scenario[H.idx]; }
 
   /* ══════════════════════════════════════════════════════════════
-     교사 — 렌더
+     진행자 — 렌더
      ══════════════════════════════════════════════════════════════ */
   function answersFor(i) {
     if (!H.answers[i]) H.answers[i] = new Map();
@@ -560,7 +579,7 @@
     } else {
       reaction.hidden = true;
       $('#h-keyline').hidden = true;
-      $('#h-hint').textContent = '학생들이 답을 고르면 오른쪽에 실시간으로 쌓여요.';
+      $('#h-hint').textContent = '참여자가 답을 고르면 오른쪽에 실시간으로 쌓입니다.';
     }
 
     const zone = $('#h-choice-zone');
@@ -590,7 +609,7 @@
 
     if (!st.total) {
       box.dataset.sig = '';
-      box.innerHTML = '<li class="empty">아직 응답이 없어요. 학생 화면에서 선택지나 기타 답을 보내면 바로 집계돼요.</li>';
+      box.innerHTML = '<li class="empty">아직 응답이 없습니다. 참여자 화면에서 선택지나 기타 답을 보내면 바로 집계됩니다.</li>';
       return;
     }
 
@@ -649,7 +668,7 @@
     });
     $('#h-extra-n').textContent = rows.length;
     if (!rows.length) {
-      box.innerHTML = '<p class="empty">학생들이 직접 쓴 생각이 여기에 올라와요.</p>';
+      box.innerHTML = '<p class="empty">참여자가 직접 쓴 생각이 여기에 표시됩니다.</p>';
       return;
     }
     box.innerHTML = '';
@@ -658,7 +677,7 @@
       d.className = 'extra-bubble';
       const who = document.createElement('span');
       who.className = 'who';
-      who.textContent = a.name || '학생';
+      who.textContent = a.name || '참여자';
       const what = document.createElement('p');
       what.className = 'what';
       what.textContent = a.text;
@@ -685,7 +704,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     교사 — QR · 방
+     진행자 — QR · 방
      ══════════════════════════════════════════════════════════════ */
   function makeQR(el, url, size) {
     if (!el) return;
@@ -707,7 +726,7 @@
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = 'QR을 만들지 못했어요. 참여 링크 열기';
+    a.textContent = 'QR을 만들지 못했습니다. 참여 링크 열기';
     a.style.fontSize = '10px';
     a.style.color = '#4a63c8';
     el.appendChild(a);
@@ -754,15 +773,15 @@
 
   function connectHost() {
     if (!window.Peer) {
-      setLive('bad', '실시간 연결 프로그램을 불러오지 못했어요. 학생 없이 발표용으로 진행할 수 있어요.');
-      toast('실시간 연결을 준비하지 못했어요. 화면은 그대로 진행할 수 있어요.', 4200);
+      setLive('bad', '실시간 연결 프로그램을 불러오지 못했습니다. 참여자 없이 발표용으로 진행할 수 있습니다.');
+      toast('실시간 연결을 준비하지 못했습니다. 화면은 그대로 진행할 수 있습니다.', 4200);
       return;
     }
     let peer;
     try {
       peer = new window.Peer(hostPeerId(H.code), { debug: 1 });
     } catch (e) {
-      setLive('bad', '연결을 시작하지 못했어요.');
+      setLive('bad', '연결을 시작하지 못했습니다.');
       return;
     }
     H.peer = peer;
@@ -770,7 +789,7 @@
     peer.on('open', function () {
       H.live = true;
       try { sessionStorage.setItem(SS_ROOM, H.code); } catch (e) {}
-      setLive('on', '실시간 연결됨 · 학생 ' + H.conns.size + '명');
+      setLive('on', '실시간 연결됨 · 참여자 ' + H.conns.size + '명');
     });
 
     peer.on('error', function (err) {
@@ -780,14 +799,14 @@
         try { peer.destroy(); } catch (e) {}
         H.code = genCode(4);
         try { sessionStorage.setItem(SS_ROOM, H.code); } catch (e) {}
-        setLive('bad', '방 코드를 새로 만들었어요.');
+        setLive('bad', '방 코드를 새로 만들었습니다.');
         renderTop();
         renderJoinPanel();
         setTimeout(connectHost, 150);
         return;
       }
       if (type === 'peer-unavailable') return;
-      setLive('bad', '연결이 불안정해요. 새로고침하면 다시 연결돼요.');
+      setLive('bad', '연결이 불안정합니다. 새로고침하면 다시 연결됩니다.');
       console.warn('[peer]', type, err && err.message);
     });
 
@@ -810,12 +829,12 @@
     renderTop();
     updateLiveCount();
     broadcast({ t: 'tally', total: H.conns.size });
-    if (rec && rec.name) toast(rec.name + ' 님이 나갔어요.', 1600);
+    if (rec && rec.name) toast(rec.name + ' 님이 나갔습니다.', 1600);
   }
 
   function updateLiveCount() {
     const el = $('#h-live');
-    if (el && H.live) el.title = '실시간 연결됨 · 학생 ' + H.conns.size + '명';
+    if (el && H.live) el.title = '실시간 연결됨 · 참여자 ' + H.conns.size + '명';
   }
 
   function handleHostData(conn, d) {
@@ -823,10 +842,10 @@
 
     if (d.t === 'join') {
       if (H.conns.size >= MAX_STUDENTS) {
-        try { conn.send({ t: 'err', msg: '참여 인원이 가득 찼어요.' }); } catch (e) {}
+        try { conn.send({ t: 'err', msg: '참여 인원이 가득 찼습니다.' }); } catch (e) {}
         return;
       }
-      const name = sanitizeName(d.name) || '학생';
+      const name = sanitizeName(d.name) || '참여자';
       H.conns.set(conn.peer, { conn: conn, name: name });
       try {
         conn.send({ t: 'hello', name: name });
@@ -835,7 +854,7 @@
       } catch (e) {}
       renderTop();
       updateLiveCount();
-      toast(name + ' 님이 들어왔어요.', 1500);
+      toast(name + ' 님이 들어왔습니다.', 1500);
       return;
     }
 
@@ -844,7 +863,7 @@
       const m = answersFor(H.idx);
       if (m.has(conn.peer)) return;
       const stage = curStage();
-      let entry = { name: (H.conns.get(conn.peer) || {}).name || '학생', choice: null, text: null };
+      let entry = { name: (H.conns.get(conn.peer) || {}).name || '참여자', choice: null, text: null };
       if (d.text) {
         if (!stage.extraAllowed) return;
         entry.text = sanitizeText(d.text, LIMIT_EXTRA);
@@ -1052,7 +1071,7 @@
 
   function addChoice() {
     const s = H.scenario[editIdx];
-    if (s.choices.length >= 4) { toast('선택지는 4개까지 넣을 수 있어요.'); return; }
+    if (s.choices.length >= 4) { toast('선택지는 4개까지 넣을 수 있습니다.'); return; }
     s.choices.push({ text: '새 선택지', safe: 'warn', feedback: '' });
     saveScenario();
     renderEditChoices();
@@ -1061,7 +1080,7 @@
 
   function delChoice(i) {
     const s = H.scenario[editIdx];
-    if (s.choices.length <= 2) { toast('선택지는 2개 이상 필요해요.'); return; }
+    if (s.choices.length <= 2) { toast('선택지는 2개 이상 필요합니다.'); return; }
     s.choices.splice(i, 1);
     saveScenario();
     renderEditChoices();
@@ -1069,7 +1088,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     학생 — 입장
+     참여자 — 입장
      ══════════════════════════════════════════════════════════════ */
   function startStudent(code, name) {
     S.code = code;
@@ -1082,14 +1101,14 @@
     setJoinBusy(true);
 
     if (!window.Peer) {
-      setJoinStatus('연결 프로그램을 불러오지 못했어요. 새로고침해 주세요.', true);
+      setJoinStatus('연결 프로그램을 불러오지 못했습니다. 새로고침하세요.', true);
       setJoinBusy(false);
       return;
     }
 
     let peer;
     try { peer = new window.Peer({ debug: 1 }); }
-    catch (e) { setJoinStatus('연결을 시작하지 못했어요.', true); setJoinBusy(false); return; }
+    catch (e) { setJoinStatus('연결을 시작하지 못했습니다.', true); setJoinBusy(false); return; }
     S.peer = peer;
 
     function fail(msg) {
@@ -1103,7 +1122,7 @@
     }
 
     S.timer = setTimeout(function () {
-      fail('응답이 없어요. 방 코드를 확인하고 다시 시도해 주세요.');
+      fail('응답이 없습니다. 방 코드를 확인하고 다시 시도하세요.');
     }, 15000);
 
     peer.on('open', function () {
@@ -1115,19 +1134,19 @@
       });
       conn.on('data', function (d) { handleStudentData(d, fail); });
       conn.on('close', function () {
-        if (!S.joined) { fail('방에 연결하지 못했어요.'); return; }
-        toast('선생님과 연결이 끊겼어요. 새로고침해 주세요.', 4000);
+        if (!S.joined) { fail('방에 연결하지 못했습니다.'); return; }
+        toast('진행자와 연결이 끊겼습니다. 새로고침하세요.', 4000);
       });
       conn.on('error', function () {
-        if (!S.joined) fail('방에 연결하지 못했어요. 코드를 확인해 주세요.');
+        if (!S.joined) fail('방에 연결하지 못했습니다. 코드를 확인하세요.');
       });
     });
 
     peer.on('error', function (err) {
       const type = err && err.type;
-      if (type === 'peer-unavailable') { fail('방을 찾을 수 없어요. 코드를 다시 확인해 주세요.'); return; }
+      if (type === 'peer-unavailable') { fail('방을 찾을 수 없습니다. 코드를 다시 확인하세요.'); return; }
       if (type === 'network' || type === 'server-error' || type === 'socket-error') {
-        fail('연결 서버에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+        fail('연결 서버에 문제가 있습니다. 잠시 후 다시 시도하세요.');
       }
     });
   }
@@ -1180,18 +1199,18 @@
       return;
     }
     if (d.t === 'err') {
-      if (!S.joined && fail) fail(d.msg || '입장할 수 없어요.');
-      else toast(d.msg || '입장할 수 없어요.', 3000);
+      if (!S.joined && fail) fail(d.msg || '입장할 수 없습니다.');
+      else toast(d.msg || '입장할 수 없습니다.', 3000);
       return;
     }
     if (d.t === 'bye') {
-      toast('선생님이 방을 닫았어요.', 3000);
+      toast('진행자가 방을 닫았습니다.', 3000);
       setTimeout(function () { location.href = location.pathname; }, 1400);
     }
   }
 
   /* ══════════════════════════════════════════════════════════════
-     학생 — 렌더
+     참여자 — 렌더
      ══════════════════════════════════════════════════════════════ */
   function renderStudent() {
     if (!S.stage) return;
@@ -1223,7 +1242,7 @@
       waitBox.hidden = true;
       revealBox.hidden = false;
       revealBox.innerHTML =
-        '<div class="s-reveal-key"><b>수업을 마치며</b>오늘 이야기한 것은 모두 여러분의 잘못이 아니에요. 혼자 견디지 않아도 돼요.<br>112 · 1366 · 디지털성범죄피해자지원센터 02-735-8994</div>';
+        '<div class="s-reveal-key"><b>이야기를 마치며</b>오늘 이야기한 것은 모두 여러분의 잘못이 아닙니다. 혼자 견디지 않아도 됩니다.<br>112 · 1366 · 디지털성범죄피해자지원센터 02-735-8994</div>';
       return;
     }
 
@@ -1238,7 +1257,7 @@
         $('#s-done-text').textContent = S.my.text ? S.my.text
           : (S.my.choice + 1) + '번 · ' + (s.choices[S.my.choice] || '');
         const waitText = waitBox.querySelector('p');
-        if (waitText) waitText.textContent = '선생님이 다음 이야기를 준비하고 있어요.';
+        if (waitText) waitText.textContent = '진행자가 다음 이야기를 준비하고 있습니다.';
       } else {
         choicesBox.hidden = false;
         doneBox.hidden = true;
@@ -1280,7 +1299,7 @@
         html += '<div class="s-reveal-card mine warn">' +
           '<div class="s-reveal-head"><span class="s-reveal-label">내가 쓴 답</span><span class="s-reveal-tag">함께 이야기해 볼 답</span></div>' +
           '<p class="s-reveal-choice">' + escapeHtml(S.my.text) + '</p>' +
-          '<p class="s-reveal-text">직접 쓴 생각은 정답 하나로 가를 수 없어요. 선생님과 함께 왜 그렇게 생각했는지 이야기해 봐요.</p></div>';
+          '<p class="s-reveal-text">직접 쓴 생각은 정답 하나로 가를 수 없습니다. 진행자와 함께 왜 그렇게 생각했는지 이야기해 봅니다.</p></div>';
       } else {
         const fb = (s.feedback && s.feedback[S.my.choice]) || { safe: 'warn', feedback: '' };
         html += '<div class="s-reveal-card mine ' + fb.safe + '">' +
@@ -1290,7 +1309,7 @@
       }
     } else {
       html += '<div class="s-reveal-card"><div class="s-reveal-head"><span class="s-reveal-label">이번 단계</span></div>' +
-        '<p class="s-reveal-text">답하지 않았어요. 아래 해설을 읽고 함께 이야기해 봐요.</p></div>';
+        '<p class="s-reveal-text">답하지 않았습니다. 아래 해설을 읽고 함께 이야기해 봅니다.</p></div>';
     }
     html += '<div class="s-reveal-card"><div class="s-reveal-head"><span class="s-reveal-label">' + (s.npcName || '하루') + '의 반응</span></div>' +
       '<p class="s-reveal-choice">' + escapeHtml(s.reactionText || '') + '</p></div>';
@@ -1306,7 +1325,7 @@
 
   function pickChoice(i) {
     if (!S.stage || S.my || S.phase !== 'ask') return;
-    if (!send({ t: 'ans', choice: i })) { toast('연결이 끊겼어요. 새로고침해 주세요.', 3500); return; }
+    if (!send({ t: 'ans', choice: i })) { toast('연결이 끊겼습니다. 새로고침하세요.', 3500); return; }
     S.my = { choice: i };
     renderStudent();
   }
@@ -1330,17 +1349,17 @@
     });
     $('#btn-join-back').addEventListener('click', function () { show('landing'); });
 
-    /* 학생 입장 */
+    /* 참여자 입장 */
     $('#join-form').addEventListener('submit', function (ev) {
       ev.preventDefault();
       const code = $('#join-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       const name = sanitizeName($('#join-name').value);
-      if (code.length < 3) { setJoinStatus('방 코드를 확인해 주세요.', 'err'); return; }
+      if (code.length < 3) { setJoinStatus('방 코드를 확인하세요.', 'err'); return; }
       if (!name) { setJoinStatus('닉네임을 적어 주세요.', 'err'); return; }
       startStudent(code, name);
     });
 
-    /* 교사 상단 */
+    /* 진행자 상단 */
     $('#btn-qr').addEventListener('click', function () {
       renderJoinPanel();
       $('#modal-qr').hidden = false;
@@ -1349,7 +1368,7 @@
     $('#btn-copy2').addEventListener('click', copyLink);
     $('#btn-edit').addEventListener('click', openEditor);
     $('#btn-close-room').addEventListener('click', function () {
-      if (!confirm('방을 닫을까요? 학생 화면도 함께 종료됩니다.')) return;
+      if (!confirm('방을 닫을까요? 참여자 화면도 함께 종료됩니다.')) return;
       broadcast({ t: 'bye' });
       H.conns.forEach(function (rec) { try { rec.conn.close(); } catch (e) {} });
       H.conns.clear();
@@ -1361,12 +1380,12 @@
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
     });
 
-    /* 교사 진행 */
+    /* 진행자 진행 */
     $('#btn-reveal').addEventListener('click', doReveal);
     $('#btn-next').addEventListener('click', doNext);
     $('#btn-prev').addEventListener('click', function () {
       if (H.idx > 0) goStage(H.idx - 1);
-      else toast('첫 단계예요.');
+      else toast('첫 단계입니다.');
     });
     $('#btn-summary').addEventListener('click', openSummary);
     $('#btn-summary-close').addEventListener('click', function () { $('#overlay-summary').hidden = true; });
@@ -1379,7 +1398,7 @@
       renderAll();
       sendStage();
       broadcastTally();
-      toast('1단계부터 다시 시작해요.');
+      toast('1단계부터 다시 시작합니다.');
     });
 
     /* 편집 */
@@ -1434,7 +1453,7 @@
       saveScenario();
       fillEditor();
       if (editIdx === H.idx) renderAll();
-      toast('이 단계를 기본값으로 되돌렸어요.');
+      toast('이 단계를 기본값으로 되돌렸습니다.');
     });
     $('#e-reset-all').addEventListener('click', function () {
       if (!confirm('10단계 전체를 처음 상태로 되돌릴까요? 저장한 수정 내용이 사라집니다.')) return;
@@ -1444,7 +1463,7 @@
       fillEditor();
       renderAll();
       sendStage();
-      toast('전체 시나리오를 초기화했어요.');
+      toast('전체 시나리오를 초기화했습니다.');
     });
     $$('[data-close]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1458,7 +1477,7 @@
       if (ev.target === this) this.hidden = true;
     });
 
-    /* 학생 */
+    /* 참여자 */
     $('#s-choices').addEventListener('click', function (ev) {
       const b = ev.target.closest('button[data-choice]');
       if (!b) return;
@@ -1469,7 +1488,7 @@
       if (S.my || !S.stage || S.phase !== 'ask') return;
       const t = sanitizeText($('#s-extra-input').value, LIMIT_EXTRA);
       if (t.length < 2) { toast('두 글자 이상 적어 주세요.'); return; }
-      if (!send({ t: 'ans', text: t })) { toast('연결이 끊겼어요. 새로고침해 주세요.', 3500); return; }
+      if (!send({ t: 'ans', text: t })) { toast('연결이 끊겼습니다. 새로고침하세요.', 3500); return; }
       S.my = { text: t };
       renderStudent();
     });
@@ -1490,7 +1509,7 @@
 
   function copyLink() {
     const url = joinUrl();
-    const done = function () { toast('참여 링크를 복사했어요.'); };
+    const done = function () { toast('참여 링크를 복사했습니다.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done, fallback);
     } else fallback();

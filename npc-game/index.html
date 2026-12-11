@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>이야기 속으로 · 10단계 성교육 대화 게임</title>
-<meta name="description" content="디지털 성범죄와 오프라인 성범죄 예방·대처를 10단계 NPC 대화로 함께 풀어 보는 수업용 웹게임. 선생님은 방을 열고, 학생은 링크·QR로 바로 참여합니다.">
+<meta name="description" content="디지털 성범죄와 오프라인 성범죄 예방·대처를 10단계 NPC 대화로 함께 풀어 보는 교육용 웹게임. 진행자는 방을 열고, 참여자는 링크나 QR로 바로 입장합니다.">
 <meta name="theme-color" content="#1c2a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231c2a4a'/%3E%3Ccircle cx='50' cy='44' r='20' fill='%23ffd9c0'/%3E%3Cpath d='M22 86c4-18 15-26 28-26s24 8 28 26z' fill='%234a63c8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -16,9 +16,9 @@
 <section class="screen screen-landing" id="screen-landing">
   <div class="landing-glow" aria-hidden="true"></div>
   <div class="landing-inner">
-    <p class="landing-kicker">성교육 수업용 · 10단계 대화 게임</p>
+    <p class="landing-kicker">성교육 · 10단계 대화 게임</p>
     <h1 class="landing-title">이야기 <span>속으로</span></h1>
-    <p class="landing-sub">디지털 성범죄와 오프라인 성범죄,<br>NPC와 대화하며 경계와 대처를 함께 연습해요.</p>
+    <p class="landing-sub">디지털 성범죄와 오프라인 성범죄,<br>NPC와 대화하며 경계와 대처를 함께 연습합니다.</p>
 
     <div class="stage-strip" id="landing-strip" aria-hidden="true"></div>
 
@@ -27,22 +27,22 @@
         <span class="rc-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8 20h8M12 16.5V20"/></svg>
         </span>
-        <span class="rc-title">선생님</span>
-        <span class="rc-sub">방을 열고 수업 진행</span>
+        <span class="rc-title">진행자</span>
+        <span class="rc-sub">방을 열고 진행</span>
       </button>
       <button class="role-card role-student" id="btn-role-student" type="button">
         <span class="rc-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.6 18.6h2.8"/></svg>
         </span>
-        <span class="rc-title">학생</span>
-        <span class="rc-sub">링크·QR로 바로 참여</span>
+        <span class="rc-title">참여자</span>
+        <span class="rc-sub">링크·QR로 입장</span>
       </button>
     </div>
     <p class="landing-note">회원가입 없이 · 설치 없이 · 스마트폰으로 참여</p>
   </div>
 </section>
 
-<!-- ═══════════════════ 교사 화면 ═══════════════════ -->
+<!-- ═══════════════════ 진행자 화면 ═══════════════════ -->
 <section class="screen screen-host" id="screen-host" hidden>
   <header class="topbar">
     <div class="brand">
@@ -90,7 +90,7 @@
             <span class="key-tag">핵심</span>
             <p id="h-key"></p>
           </div>
-          <p class="stage-hint" id="h-hint">학생들이 답을 고르면 오른쪽에 실시간으로 쌓여요.</p>
+          <p class="stage-hint" id="h-hint">참여자가 답을 고르면 오른쪽에 실시간으로 쌓입니다.</p>
         </div>
       </div>
 
@@ -98,11 +98,11 @@
 
       <div class="extra-zone">
         <div class="extra-head">
-          <h3>학생들이 직접 쓴 생각</h3>
+          <h3>참여자가 직접 쓴 생각</h3>
           <span class="count-pill" id="h-extra-n">0</span>
         </div>
         <div class="extras" id="h-extras">
-          <p class="empty">학생들이 직접 쓴 생각이 여기에 올라와요.</p>
+          <p class="empty">참여자가 직접 쓴 생각이 여기에 표시됩니다.</p>
         </div>
       </div>
     </section>
@@ -110,7 +110,7 @@
     <aside class="side">
       <div class="card join-card">
         <div class="card-top">
-          <h3>학생 참여</h3>
+          <h3>참여자 입장</h3>
           <span class="code-chip" id="h-code">----</span>
         </div>
         <div class="join-body">
@@ -118,7 +118,7 @@
           <div class="join-info">
             <p class="join-url" id="h-url">…</p>
             <button class="btn btn-soft btn-sm" id="btn-copy" type="button">링크 복사</button>
-            <p class="join-tip">휴대폰 카메라로 QR을 찍으면 바로 입장해요.</p>
+            <p class="join-tip">휴대폰 카메라로 QR을 찍으면 바로 입장합니다.</p>
           </div>
         </div>
       </div>
@@ -129,7 +129,7 @@
           <span class="tally-total"><b id="h-total">0</b>명 응답</span>
         </div>
         <ul class="bars" id="h-bars"></ul>
-        <p class="tally-hint">응답 공개를 누르면 선택지별 해설과 NPC 반응이 무대에 나와요.</p>
+        <p class="tally-hint">응답 공개를 누르면 선택지별 해설과 NPC 반응이 메인 화면에 표시됩니다.</p>
       </div>
     </aside>
   </main>
@@ -149,13 +149,13 @@
   </footer>
 </section>
 
-<!-- ═══════════════════ 학생 입장 ═══════════════════ -->
+<!-- ═══════════════════ 참여자 입장 ═══════════════════ -->
 <section class="screen screen-join" id="screen-join" hidden>
   <form class="join-form" id="join-form" autocomplete="off">
     <button class="back-btn" id="btn-join-back" type="button">← 처음으로</button>
     <p class="join-kicker">이야기 속으로</p>
     <h2>방에 들어가기</h2>
-    <p class="join-desc">선생님이 알려준 방 코드를 확인해 주세요.</p>
+    <p class="join-desc">진행자가 안내한 방 코드를 확인하세요.</p>
 
     <label class="field">
       <span>방 코드</span>
@@ -165,16 +165,16 @@
 
     <label class="field">
       <span>닉네임</span>
-      <input id="join-name" type="text" maxlength="10" placeholder="예: 민준, 하늘" autocomplete="off">
+      <input id="join-name" type="text" maxlength="10" placeholder="예: 하늘" autocomplete="off">
     </label>
 
     <button class="btn btn-primary btn-xl" id="btn-join-go" type="submit">입장하기</button>
     <p class="join-status" id="join-status" role="status"></p>
-    <p class="join-note">이름·전화번호는 받지 않아요. 수업이 끝나면 기록도 남지 않아요.</p>
+    <p class="join-note">이름과 전화번호는 받지 않습니다. 게임이 끝나면 기록도 남지 않습니다.</p>
   </form>
 </section>
 
-<!-- ═══════════════════ 학생 화면 ═══════════════════ -->
+<!-- ═══════════════════ 참여자 화면 ═══════════════════ -->
 <section class="screen screen-student" id="screen-student" hidden>
   <header class="s-top">
     <span class="s-brand">이야기 속으로</span>
@@ -219,13 +219,13 @@
 
     <div class="s-wait" id="s-wait" hidden>
       <span class="dot-pulse" aria-hidden="true"></span>
-      <p>선생님이 다음 이야기를 준비하고 있어요.</p>
+      <p>진행자가 다음 이야기를 준비하고 있습니다.</p>
     </div>
   </main>
 
   <footer class="s-foot">
     <span class="s-foot-live"><i></i><b id="s-count">0</b>명 참여 중</span>
-    <span class="s-foot-note">답은 한 번만 보낼 수 있어요</span>
+    <span class="s-foot-note">답은 한 번만 보낼 수 있습니다</span>
   </footer>
 </section>
 
@@ -233,7 +233,7 @@
 <div class="modal" id="modal-qr" hidden>
   <div class="modal-box modal-qr-box">
     <div class="card-top">
-      <h3>학생 참여 안내</h3>
+      <h3>참여자 입장 안내</h3>
       <button class="icon-btn" data-close="modal-qr" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="big-qr" id="big-qr"></div>
@@ -302,9 +302,9 @@
 <div class="overlay" id="overlay-summary" hidden>
   <div class="summary">
     <div class="summary-head">
-      <p class="summary-kicker">10단계를 모두 지나왔어요</p>
+      <p class="summary-kicker">10단계를 모두 지나왔습니다</p>
       <h2>우리가 함께 세운 경계</h2>
-      <p class="summary-sub">가장 많이 나온 선택과 함께, 오늘의 핵심을 다시 봐요.</p>
+      <p class="summary-sub">가장 많이 나온 선택과 함께, 오늘의 핵심을 다시 봅니다.</p>
     </div>
     <div class="summary-list" id="summary-list"></div>
     <div class="summary-help">
@@ -315,7 +315,7 @@
         <li><b>02-735-8994</b><span>중앙디지털성범죄피해자지원센터 · 삭제 지원</span></li>
         <li><b>가까운 성폭력상담소</b><span>해바라기센터 · 지역별 운영</span></li>
       </ul>
-      <p class="summary-mention">지금 이야기한 것은 모두 <b>여러분의 잘못이 아닙니다.</b> 혼자 견디지 않아도 돼요.</p>
+      <p class="summary-mention">지금 이야기한 것은 모두 <b>여러분의 잘못이 아닙니다.</b> 혼자 견디지 않아도 됩니다.</p>
     </div>
     <div class="summary-foot">
       <button class="btn btn-soft" id="btn-summary-close" type="button">닫기</button>
@@ -365,10 +365,10 @@
           'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
         ]).catch(function () { window.__qrLoadFailed = true; });
       })
-      .then(function () { return load(['app.js?v=10']); })
+      .then(function () { return load(['app.js?v=11']); })
       .catch(function () {
         var f = document.getElementById('fatal');
-        if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했어요. 새로고침해 주세요.'; }
+        if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했습니다. 새로고침하세요.'; }
       });
   })();
 </script>

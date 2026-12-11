@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    이야기 속으로 · 10단계 성교육 대화 게임
-   교사 화면 16:9 PC / 학생 화면 세로 스마트폰
+   진행자 화면 16:9 PC / 참여자 화면 세로 스마트폰
    ═══════════════════════════════════════════════════════════ */
 
 :root {
@@ -224,7 +224,7 @@ button { cursor: pointer; }
 .rc-sub { font-size: 13px; color: var(--ink-3); }
 .landing-note { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); }
 
-/* ═══════════════════ 교사 화면 ═══════════════════ */
+/* ═══════════════════ 진행자 화면 ═══════════════════ */
 .screen-host {
   height: 100dvh;
   display: flex;
@@ -745,7 +745,7 @@ button { cursor: pointer; }
 .extra-bubble .who { font-size: 10.5px; font-weight: 800; color: var(--brand); }
 .extra-bubble .what { margin-top: 2px; font-size: 12px; line-height: 1.45; color: #35405c; word-break: keep-all; }
 
-/* ── 교사 하단 ── */
+/* ── 진행자 하단 ── */
 .host-foot {
   flex: 0 0 66px;
   display: grid;
@@ -761,7 +761,7 @@ button { cursor: pointer; }
 .foot-mid { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .foot-right { justify-self: end; }
 
-/* ═══════════════════ 학생 입장 ═══════════════════ */
+/* ═══════════════════ 참여자 입장 ═══════════════════ */
 .screen-join {
   display: flex;
   align-items: center;
@@ -815,7 +815,7 @@ button { cursor: pointer; }
 .join-status.busy { color: var(--brand); }
 .join-note { font-size: 11px; color: var(--ink-3); text-align: center; line-height: 1.5; }
 
-/* ═══════════════════ 학생 화면 ═══════════════════ */
+/* ═══════════════════ 참여자 화면 ═══════════════════ */
 .screen-student {
   height: 100dvh;
   display: flex;
