@@ -2118,10 +2118,7 @@ function avSVG(value, opt) {
 
   function statusText() {
     if (S.phase === 'q') {
-      if (S.timer.endAt) {
-        const left = Math.ceil(Math.max(0, S.timer.endAt - now()) / 1000);
-        return left + '초 · O / 중간(이유) / X로 이동 중';
-      }
+      if (S.timer.endAt) return 'O / 중간(이유) / X로 이동 중';
       return '정답을 기다리는 중 · 중간 참여자는 이유를 적습니다 · “정답 공개”를 눌러 주세요';
     }
     if (S.phase === 'r') {
@@ -2165,7 +2162,83 @@ function avSVG(value, opt) {
     $('#btn-reveal').disabled = S.phase !== 'q';
     renderHostArena();
     renderHostBar();
+    updateHostBoard();
     if (S.phase !== 'r') hideHostReveal();
+  }
+
+  /* ── 무대 문제 배너 — 출제 중인 문제와 남은 시간을 크게 ── */
+  function updateHostBoard() {
+    const board = $('#h-board');
+    if (!board) return;
+    const q = S.questions[S.qi];
+    const no = $('#h-board-no');
+    const stateEl = $('#h-board-state');
+    const textEl = $('#h-board-text');
+    const ansEl = $('#h-board-ans');
+    const timer = $('#h-board-timer');
+    const notime = $('#h-board-notime');
+    const num = $('#h-board-num');
+    const fill = $('#h-board-fill');
+
+    const live = S.phase === 'q' && !!q;
+    const rev = S.phase === 'r' && !!q;
+    board.classList.toggle('idle', !live && !rev);
+    board.classList.toggle('live', live);
+    board.classList.toggle('reveal', rev);
+
+    if (live || rev) {
+      no.textContent = 'Q' + (S.qi + 1);
+      if (textEl.textContent !== q.text) {
+        textEl.textContent = q.text;
+        textEl.classList.toggle('long', q.text.length > 56);
+        textEl.classList.toggle('xlong', q.text.length > 100);
+      }
+      if (rev) {
+        ansEl.hidden = false;
+        ansEl.textContent = '정답 ' + S.qAnswer;
+        ansEl.className = 'sb-ans ' + (S.qAnswer === 'X' ? 'x' : 'o');
+        stateEl.textContent = '정답 공개';
+        timer.hidden = true;
+        timer.classList.remove('urgent');
+        notime.hidden = true;
+      } else {
+        ansEl.hidden = true;
+        stateEl.textContent = '출제 중 · 참여자 이동';
+        if (S.timer.dur && S.timer.endAt) {
+          const rem = Math.max(0, S.timer.endAt - now());
+          timer.hidden = false;
+          notime.hidden = true;
+          num.textContent = String(Math.ceil(rem / 1000));
+          fill.style.width = Math.max(0, Math.min(100, (rem / (S.timer.dur * 1000)) * 100)).toFixed(2) + '%';
+          timer.classList.toggle('urgent', rem <= 5000);
+        } else {
+          timer.hidden = true;
+          timer.classList.remove('urgent');
+          notime.hidden = false;
+        }
+      }
+    } else {
+      no.textContent = '대기';
+      stateEl.textContent = S.questions.length
+        ? '다음 문제 Q' + (S.qi + 1) + ' · ' + S.questions.length + '문제 중'
+        : '문제 없음';
+      textEl.textContent = S.questions.length
+        ? '‘출제하기’를 눌러 주세요. 문제가 이곳에 크게 표시됩니다.'
+        : '‘문제 출제’에서 문제를 추가해 주세요.';
+      textEl.classList.remove('long', 'xlong');
+      ansEl.hidden = true;
+      timer.hidden = true;
+      timer.classList.remove('urgent');
+      notime.hidden = true;
+    }
+
+    /* 큰 화면(사이드 패널을 접은 상태)에서도 출제·공개·다음을 할 수 있게 */
+    const ask2 = $('#btn-ask2');
+    const rev2 = $('#btn-reveal2');
+    const next2 = $('#btn-next2');
+    if (ask2) ask2.disabled = !S.questions.length || S.phase !== 'lobby';
+    if (rev2) rev2.disabled = S.phase !== 'q';
+    if (next2) next2.disabled = !S.questions.length;
   }
 
   function renderQPreview() {
@@ -2325,6 +2398,7 @@ function avSVG(value, opt) {
       if (S.timer.endAt <= t) { revealAnswer(); return; }
       S.dirty = true;
     }
+    updateHostBoard();
     if (S.dirty || t - S.lastSend > 1300) {
       renderHostArena();
       renderHostBar();
@@ -2549,13 +2623,25 @@ function avSVG(value, opt) {
   }
 
   function renderStudent() {
-    // 상단 문제 바
+    // 상단 문제 카드
+    const qcard = $('#s-qcard');
     if (S.phase === 'q' || S.phase === 'r') {
       $('#s-qno').textContent = 'Q' + (S.qNo || 1);
-      $('#s-qtext').textContent = S.qText || '문제';
+      const qt = S.qText || '문제';
+      const qtx = $('#s-qtext');
+      if (qtx.textContent !== qt) qtx.textContent = qt;
     } else {
       $('#s-qno').textContent = '대기 중';
       $('#s-qtext').textContent = '곧 시작합니다.';
+    }
+    if (qcard) {
+      qcard.classList.toggle('live', S.phase === 'q');
+      qcard.classList.toggle('reveal', S.phase === 'r');
+    }
+    const qstate = $('#s-qstate');
+    if (qstate) {
+      qstate.textContent = S.phase === 'q' ? '답을 고르세요'
+        : S.phase === 'r' ? '정답 공개' : '곧 시작합니다';
     }
 
     // 힌트
@@ -2616,17 +2702,32 @@ function avSVG(value, opt) {
   function updateStudentTimer() {
     if (S.role !== 'student') return;
     const el = $('#s-timer');
+    const off = $('#s-notime');
     if (!el) return;
-    if (S.phase !== 'q' || !S.timerDur) {
+    if (S.phase !== 'q') {
       if (!el.hidden) el.hidden = true;
+      el.classList.remove('urgent');
+      if (off && !off.hidden) off.hidden = true;
+      return;
+    }
+    if (!S.timerDur) {
+      if (!el.hidden) el.hidden = true;
+      el.classList.remove('urgent');
+      if (off) off.hidden = false;
       return;
     }
     let rem = S.rem - (perf() - S.remAt);
     if (rem < 0) rem = 0;
+    if (off && !off.hidden) off.hidden = true;
     if (rem <= 0) { el.hidden = true; return; }
     el.hidden = false;
-    $('#s-timer-num').textContent = String(Math.ceil(rem / 1000));
-    el.style.setProperty('--p', String(Math.max(0, Math.min(100, (rem / (S.timerDur * 1000)) * 100))));
+    const secs = String(Math.ceil(rem / 1000));
+    const numEl = $('#s-timer-num');
+    if (numEl.textContent !== secs) numEl.textContent = secs;
+    const fill = $('#s-timer-fill');
+    if (fill) {
+      fill.style.width = Math.max(0, Math.min(100, (rem / (S.timerDur * 1000)) * 100)).toFixed(2) + '%';
+    }
     el.classList.toggle('urgent', rem <= 5000);
   }
 
@@ -3054,6 +3155,11 @@ function avSVG(value, opt) {
     $('#btn-ask').addEventListener('click', askQuestion);
     $('#btn-reveal').addEventListener('click', revealAnswer);
     $('#btn-next').addEventListener('click', nextQuestion);
+    /* 큰 화면 배너 옆 버튼 — 같은 동작 */
+    const ask2 = $('#btn-ask2'), rev2 = $('#btn-reveal2'), next2 = $('#btn-next2');
+    if (ask2) ask2.addEventListener('click', askQuestion);
+    if (rev2) rev2.addEventListener('click', revealAnswer);
+    if (next2) next2.addEventListener('click', nextQuestion);
     $('#btn-reset').addEventListener('click', function () {
       resetPositions();
       broadcast(tickMsg());
@@ -3129,6 +3235,7 @@ function avSVG(value, opt) {
           if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
           else if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
         } catch (e) {}
+        updateHostBoard();
         setTimeout(function () { hostArena.redraw(); }, 160);
       });
     }
