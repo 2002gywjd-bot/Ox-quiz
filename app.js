@@ -3763,6 +3763,19 @@ function avSVG(value, opt) {
      시작
      ═══════════════════════════════════════════ */
   function init() {
+    /* 수업 중 원격 진단용 훅 — 콘솔에서 __oxq.diag() / __oxq.drop() */
+    window.__oxq = {
+      diag: function () {
+        return {
+          code: S.code, role: S.role, online: !!S.hostOnline,
+          players: S.players ? S.players.size : 0,
+          route: lastRoute, lastError: lastNetError,
+          events: netEvents.slice(-15)
+        };
+      },
+      drop: function () { try { S.peer.destroy(); } catch (e) {} },
+      recover: function () { hostRecoverNow('테스트'); }
+    };
     applyResetParam();
     S.questions = loadQuestions();
     buildAvatarPicker();
