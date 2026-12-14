@@ -339,7 +339,7 @@
           'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'
         ]).catch(function () { window.__qrLoadFailed = true; });
       })
-      .then(function () { return load(['app.js?v=13']); })
+      .then(function () { return load(['app.js?v=14']); })
       .catch(function () {
         var f = document.getElementById('fatal');
         if (f) { f.hidden = false; f.textContent = '앱 파일을 불러오지 못했습니다. 새로고침해 주세요.'; }

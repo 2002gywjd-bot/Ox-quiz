@@ -1479,14 +1479,32 @@ function avSVG(value, opt) {
     { text: '세종대왕은 훈민정음을 만들었다.', answer: 'O' }
   ];
 
-  /* 기본 문제 — 성인·전 연령이 함께 테스트하거나 토론할 수 있는 문항
-     (중간 칸에서 이유를 적게 되는, 판단이 갈릴 만한 문항 포함) */
-  const DEFAULT_QUESTIONS = [
+  /* 직전 기본 문제(v12) — 저장된 문제가 이 묶음과 똑같으면 아래 새 기본 문제로 바꾼다 */
+  const PREV_DEFAULT_QUESTIONS = [
     { text: '동의는 한 번 받으면 상황이 바뀌어도 계속 유효하다.', answer: 'X' },
     { text: '스트레스는 면역력에 영향을 줄 수 있다.', answer: 'O' },
     { text: 'SNS에 올린 사진은 삭제하면 완전히 사라진다.', answer: 'X' },
     { text: '직업 적성은 성별보다 개인차로 설명되는 부분이 크다.', answer: 'O' },
     { text: '하루 2리터의 물은 모든 사람에게 필요한 양이다.', answer: 'X' }
+  ];
+
+  /* 기본 문제 — 발달장애인 성인 대상 성교육 마무리 수업용 15문항 */
+  const DEFAULT_QUESTIONS = [
+    { text: '친구의 말이나 행동이 불편하면 “기분 나빠”, “하지 마”라고 말해도 됩니다.', answer: 'O' },
+    { text: '성적인 욕구가 생기면 장소에 상관없이 성적인 행동을 해도 됩니다.', answer: 'X' },
+    { text: '친한 친구라면 허락 없이 손을 잡거나 몸을 만져도 됩니다.', answer: 'X' },
+    { text: '좋아하는 사람에게 고백했는데 거절당했어요. 상대방의 마음을 존중해야 합니다.', answer: 'O' },
+    { text: '처음에는 손을 잡고 싶었지만 나중에 마음이 바뀌었어요. 손을 놓아 달라고 말해도 됩니다.', answer: 'O' },
+    { text: '연인이 생기면 다른 친구들을 만나지 않아야 합니다.', answer: 'X' },
+    { text: '친구가 카톡을 읽고 답장하지 않았어요. 나를 싫어한다는 뜻입니다.', answer: 'X' },
+    { text: '게임이나 SNS에서 만난 사람과도 좋은 친구가 될 수 있습니다.', answer: 'O' },
+    { text: '온라인에서 매일 연락하는 친구라면 내 휴대전화 비밀번호를 알려줘도 안전합니다.', answer: 'X' },
+    { text: '친구가 사진을 찍어도 된다고 했어요. SNS에 올릴 때는 다시 물어봐야 합니다.', answer: 'O' },
+    { text: '친구와 통화한 내용을 녹음했어요. 재미있는 이야기라면 친구의 허락 없이 다른 사람에게 들려줘도 됩니다.', answer: 'X' },
+    { text: '단톡방에서 친구의 몸을 놀리고 있어요. 나도 함께 웃으면 친구에게 상처를 줄 수 있습니다.', answer: 'O' },
+    { text: 'AI로 친구의 얼굴을 야한 사진에 합성했어요. 실제 사진이 아니니까 괜찮습니다.', answer: 'X' },
+    { text: '내가 먼저 보낸 사진으로 협박을 받고 있어요. 내가 먼저 사진을 보냈어도 도움을 요청할 수 있습니다.', answer: 'O' },
+    { text: '성폭력 피해를 이야기했는데 아무도 도와주지 않았어요. 다른 사람에게 다시 도움을 요청해도 됩니다.', answer: 'O' }
   ];
 
   const SCREENS = {
@@ -1787,9 +1805,12 @@ function avSVG(value, opt) {
           return { text: String(q.text).slice(0, 140), answer: q.answer === 'X' ? 'X' : 'O' };
         });
       /* 예전 기본 문제가 그대로 저장돼 있으면 새 기본 문제로 교체 (직접 고친 문제는 그대로 둔다) */
-      const onlyOldDefaults = list.length === OLD_DEFAULT_QUESTIONS.length && list.every(function (q, i) {
-        return q.text === OLD_DEFAULT_QUESTIONS[i].text && q.answer === OLD_DEFAULT_QUESTIONS[i].answer;
-      });
+      const matchesPreset = function (preset) {
+        return list.length === preset.length && list.every(function (q, i) {
+          return q.text === preset[i].text && q.answer === preset[i].answer;
+        });
+      };
+      const onlyOldDefaults = matchesPreset(OLD_DEFAULT_QUESTIONS) || matchesPreset(PREV_DEFAULT_QUESTIONS);
       if (onlyOldDefaults) {
         const fresh = DEFAULT_QUESTIONS.map(function (q) { return { text: q.text, answer: q.answer }; });
         try { localStorage.setItem(LS_QUESTIONS, JSON.stringify(fresh)); } catch (e) {}
