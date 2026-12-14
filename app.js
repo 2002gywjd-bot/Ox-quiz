@@ -1896,8 +1896,8 @@ function avSVG(value, opt) {
 
   let hostWatchTimer = null;
   let hostRecoverBusy = false;
-  let hostSameTries = 0;
-  let hostCodeTries = 0;
+  let hostOpenTry = 0;
+  let hostChangedOnce = false;
   let hostLastCode = '';
   let lastRoute = '';
   let lastNetError = '';
@@ -1984,8 +1984,9 @@ function avSVG(value, opt) {
     S.code = code;
     S.role = 'host';
     S.hostOnline = false;
-    hostSameTries = 0;
-    hostCodeTries = 0;
+    hostOpenTry = 0;
+    hostChangedOnce = false;
+    hostRecoverBusy = false;
     hostLastCode = '';
     hostOpenPeer(code, false);
   }
@@ -2015,7 +2016,7 @@ function avSVG(value, opt) {
       try { peer.destroy(); } catch (e) {}
       if (S.peer === peer) S.peer = null;
       netError('신호 서버 등록 실패(' + why + ')');
-      hostRecoverNow(why);
+      hostOpenFail(why);
     }
 
     peer.on('open', function () {
@@ -2033,8 +2034,8 @@ function avSVG(value, opt) {
         return;
       }
       opened = true;
-      hostSameTries = 0;
-      hostCodeTries = 0;
+      hostOpenTry = 0;
+      hostChangedOnce = false;
       try { sessionStorage.setItem(SS_ROOM, code); } catch (e) {}
       show('host');
       $('#h-code').textContent = code;
@@ -2066,13 +2067,9 @@ function avSVG(value, opt) {
           failed = true;
           try { peer.destroy(); } catch (e) {}
           if (S.peer === peer) S.peer = null;
-          // 같은 코드가 서버에 아직 남아 있을 수 있으니 두 번까지 같은 코드로 재시도
-          if (hostSameTries < 2) {
-            hostSameTries++;
-            setTimeout(function () { hostOpenPeer(code, true); }, 2500);
-          } else {
-            hostChangeCode();
-          }
+          /* 내 피어를 막 닫은 직후에는 서버가 ID를 잠시 더 쥐고 있다.
+             같은 코드로 참을성 있게 다시 등록하는 편이 코드를 바꾸는 것보다 낫다. */
+          hostOpenFail('ID 잠김');
           return;
         }
         if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'timeout') {
@@ -2083,6 +2080,8 @@ function avSVG(value, opt) {
           toast('이 브라우저에서는 연결을 시작할 수 없습니다.', 5000);
           return;
         }
+        hostPeerFailed(type);
+        return;
       }
       if (type === 'network' || type === 'server-error' || type === 'socket-error') {
         S.hostOnline = false;
@@ -2176,19 +2175,41 @@ function avSVG(value, opt) {
       renderHost();
       if (gone) netLog('기존 참여자 ' + gone + '명 연결 해제 — 자동 재입장 대기');
     }
-    const wait = hostCodeTries >= 3 ? 10000 : 800;
-    if (hostCodeTries >= 3) {
-      netLog('재시도 한도 — 10초 뒤 다시 시도');
-      hostCodeTries = 0;
-    }
+    const wait = hostChangedOnce ? 8000 : 800;
     setTimeout(function () { hostOpenPeer(S.code, true); }, wait);
+  }
+
+  /* 등록 실패 — 같은 코드로 참고 기다리며 다시 시도하고, 한 번만 코드를 바꿉니다. */
+  function hostOpenFail(why) {
+    if (S.role !== 'host') return;
+    hostRecoverBusy = true;
+    S.hostOnline = false;
+    updateConnLine();
+    bannerShow('연결이 끊겼습니다 — 복구 중…', 'warn');
+    const waits = [3000, 6000, 9000, 12000];
+    if (hostOpenTry < waits.length) {
+      const wait = waits[hostOpenTry];
+      hostOpenTry++;
+      netLog('재등록 시도 ' + hostOpenTry + '/' + waits.length + ' · ' + (wait / 1000) + '초 후 (' + why + ')');
+      setTimeout(function () { hostOpenPeer(S.code, true); }, wait);
+      return;
+    }
+    if (!hostChangedOnce) {
+      hostChangedOnce = true;
+      hostOpenTry = 0;
+      netLog('같은 코드로 등록 실패 — 새 코드로 다시 시도');
+      hostChangeCode();
+      return;
+    }
+    netLog('등록 계속 실패 — 10초마다 다시 시도');
+    hostOpenTry = 2;
+    setTimeout(function () { hostOpenPeer(S.code, true); }, 10000);
   }
 
   function hostChangeCode() {
     if (S.role !== 'host') return;
     const oldCode = S.code;
     const code = genCode(4);
-    hostCodeTries++;
     S.code = code;
     S.players.clear();
     S.conns.clear();
@@ -2201,10 +2222,8 @@ function avSVG(value, opt) {
     S.dirty = true;
     netError('코드 변경 ' + oldCode + ' → ' + code);
     bannerShow('방 코드가 ' + code + '(으)로 바뀌었습니다 — 학생들에게 새 QR을 보여 주세요', 'alert');
-    hostSameTries = 0;
-    hostRecoverBusy = false;
     holdOldCode(oldCode);
-    setTimeout(function () { hostOpenPeer(code, true); }, 500);
+    setTimeout(function () { hostOpenPeer(code, true); }, 1200);
   }
 
   /* 이전 코드로 들어온 학생에게 '새 QR을 찍어 달라'고 알려 주는 임시 안내 피어 */
