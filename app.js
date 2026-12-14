@@ -1793,6 +1793,21 @@ function avSVG(value, opt) {
   const stuArena = createArena(document.getElementById('s-arena'));
 
   /* ─────────── 문제 저장소 ─────────── */
+  /* ?reset=1 로 열면 저장된 문제를 지우고 기본 15문항을 새로 불러온다 (한 번만) */
+  function applyResetParam() {
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.get('reset') !== '1') return;
+      try { localStorage.removeItem(LS_QUESTIONS); } catch (e) {}
+      params.delete('reset');
+      const qs = params.toString();
+      const url = location.pathname + (qs ? '?' + qs : '') + (location.hash || '');
+      history.replaceState(null, '', url);
+    } catch (e) {}
+  }
+  function freshDefaults() {
+    return DEFAULT_QUESTIONS.map(function (q) { return { text: q.text, answer: q.answer }; });
+  }
   function loadQuestions() {
     try {
       const raw = localStorage.getItem(LS_QUESTIONS);
@@ -3191,6 +3206,14 @@ function avSVG(value, opt) {
     });
     $('#btn-rank').addEventListener('click', function () { renderRank(); openModal('modal-rank'); });
     $('#btn-add-q').addEventListener('click', function () { openQEdit(null); });
+    $('#btn-default-q').addEventListener('click', function () {
+      if (!window.confirm('저장된 문제를 지우고 기본 15문항으로 바꿀까요?')) return;
+      S.questions = freshDefaults();
+      S.qi = 0;
+      saveQuestions();
+      renderHost();
+      toast('기본 15문항을 불러왔어요');
+    });
 
     $('#h-qlist').addEventListener('click', function (e) {
       const del = e.target.closest('.q-del');
@@ -3287,6 +3310,7 @@ function avSVG(value, opt) {
      시작
      ═══════════════════════════════════════════ */
   function init() {
+    applyResetParam();
     S.questions = loadQuestions();
     buildAvatarPicker();
     bindEvents();

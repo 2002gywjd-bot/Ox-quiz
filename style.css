@@ -1190,6 +1190,7 @@ input, textarea { font-family: inherit; }
   gap: 8px; margin-bottom: 10px;
 }
 .card-h h3 { font-size: 14px; font-weight: 900; color: var(--ink); }
+.q-tools { display: flex; align-items: center; gap: 6px; }
 .badge {
   font-size: 11px; font-weight: 900; letter-spacing: .08em;
   background: #eef1ff; color: #4338ca;
