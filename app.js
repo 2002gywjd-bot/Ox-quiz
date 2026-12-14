@@ -1864,6 +1864,111 @@ function avSVG(value, opt) {
   }
 
   /* ═══════════════════════════════════════════
+     네트워크 설정 · 연결 진단
+     ─ STUN(Google) + 무료 공개 TURN. 학교 와이파이의 기기 간 차단(클라이언트 격리·
+       대칭 NAT)에서도 TCP 443 경로로 중계되도록 TURN을 함께 넣는다.
+       2026-12-14 확인: webrtc.free-solutions.org 는 TCP 443 TURN 할당(Allocate) 성공,
+       turn.bettercrewl.ink 는 공개 모니터(warpgate)가 같은 날 07:16 UTC까지 정상 확인.
+     ═══════════════════════════════════════════ */
+  const ICE_SERVERS = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    {
+      urls: ['turn:webrtc.free-solutions.org:443?transport=tcp',
+             'turn:webrtc.free-solutions.org:3478?transport=udp'],
+      username: 'tatafutz',
+      credential: 'turnuser'
+    },
+    {
+      urls: ['turn:turn.bettercrewl.ink:3478?transport=udp',
+             'turn:turn.bettercrewl.ink:3478?transport=tcp'],
+      username: 'M9DRVaByiujoXeuYAAAG',
+      credential: 'TpHR9HQNZ8taxjb3'
+    }
+  ];
+  function peerOpts() {
+    return { debug: 1, config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 2 } };
+  }
+
+  const HOST_WATCH_MS = 3000;      // 진행자 신호 서버 상태 점검 주기
+  const STU_LOOKUP_MS = 60000;     // '방을 찾을 수 없습니다' 재시도 한도
+  const STU_DROP_MS = 90000;       // 입장 후 끊김 재연결 한도
+  const STU_NET_TRIES = 3;         // 그 밖의 연결 실패 재시도 횟수
+
+  let hostWatchTimer = null;
+  let hostRecoverBusy = false;
+  let hostSameTries = 0;
+  let hostCodeTries = 0;
+  let hostLastCode = '';
+  let lastRoute = '';
+  let lastNetError = '';
+  const netEvents = [];
+
+  function netLog(msg) {
+    netEvents.push(msg);
+    if (netEvents.length > 40) netEvents.shift();
+    try { console.log('[net]', msg); } catch (e) {}
+    updateConnLine();
+  }
+  function netError(msg) {
+    lastNetError = msg;
+    netLog('오류 · ' + msg);
+  }
+
+  function updateConnLine() {
+    const el = $('#h-net-txt');
+    if (!el) return;
+    const bits = [];
+    bits.push('접속 ' + (S.players ? S.players.size : 0) + '명');
+    bits.push(S.hostOnline ? '신호 서버 정상' : '신호 서버 끊김');
+    if (lastRoute) bits.push('경로 ' + lastRoute);
+    bits.push('마지막 오류: ' + (lastNetError || '없음'));
+    el.textContent = bits.join(' · ');
+    const box = $('#h-net');
+    if (box) box.classList.toggle('bad', !S.hostOnline);
+  }
+
+  function bannerShow(text, kind) {
+    const b = $('#net-banner');
+    if (!b) return;
+    b.textContent = text;
+    b.className = 'net-banner show ' + (kind || 'warn');
+    b.hidden = false;
+  }
+  function bannerHide() {
+    const b = $('#net-banner');
+    if (!b) return;
+    b.className = 'net-banner';
+    b.hidden = true;
+  }
+
+  /* 연결 하나가 직접인지 TURN 중계인지 확인 (ICE candidate 유형) */
+  function sampleRoute(conn) {
+    if (!conn || !conn.peerConnection || !conn.peerConnection.getStats) return;
+    const pc = conn.peerConnection;
+    let pr;
+    try { pr = pc.getStats(); } catch (e) { return; }
+    if (!pr || !pr.then) return;
+    pr.then(function (stats) {
+      const byId = {};
+      const pairs = [];
+      stats.forEach(function (s) {
+        byId[s.id] = s;
+        if (s.type === 'candidate-pair' && s.state === 'succeeded') pairs.push(s);
+      });
+      if (!pairs.length) return;
+      const pair = pairs.filter(function (p) { return p.nominated; })[0] || pairs[0];
+      const l = byId[pair.localCandidateId] || {};
+      const r = byId[pair.remoteCandidateId] || {};
+      const relay = (l.candidateType === 'relay') || (r.candidateType === 'relay');
+      const tag = relay ? '중계(TURN)' : '직접(P2P)';
+      lastRoute = tag;
+      const p = S.players && S.players.get(conn.peer);
+      if (p) p.route = tag;
+      netLog('연결 ' + conn.peer + ' → ' + tag + ' [' + (l.candidateType || '?') + '↔' + (r.candidateType || '?') + ']');
+    }).catch(function () {});
+  }
+
+  /* ═══════════════════════════════════════════
      방장(진행자)
      ═══════════════════════════════════════════ */
   function startHost(forceCode) {
@@ -1878,56 +1983,262 @@ function avSVG(value, opt) {
     if (!code) code = genCode(4);
     S.code = code;
     S.role = 'host';
+    S.hostOnline = false;
+    hostSameTries = 0;
+    hostCodeTries = 0;
+    hostLastCode = '';
+    hostOpenPeer(code, false);
+  }
 
-    const peer = new Peer(hostPeerId(code), { debug: 1 });
+  function hostOpenPeer(code, recovering) {
+    if (S.role !== 'host') return;
+    S.code = code;
+    let peer;
+    try {
+      peer = new Peer(hostPeerId(code), peerOpts());
+    } catch (e) {
+      setTimeout(function () { hostRecoverNow('피어 생성 실패'); }, 1500);
+      return;
+    }
     S.peer = peer;
     let opened = false;
+    let failed = false;
+
+    const openTimer = setTimeout(function () {
+      if (!opened) hostPeerFailed('등록 응답 없음');
+    }, 13000);
+
+    function hostPeerFailed(why) {
+      if (opened || failed) return;
+      failed = true;
+      clearTimeout(openTimer);
+      try { peer.destroy(); } catch (e) {}
+      if (S.peer === peer) S.peer = null;
+      netError('신호 서버 등록 실패(' + why + ')');
+      hostRecoverNow(why);
+    }
 
     peer.on('open', function () {
+      clearTimeout(openTimer);
+      S.hostOnline = true;
+      S.hostMisses = 0;
+      hostRecoverBusy = false;
+      startHostWatch();
+
+      if (opened) {           // 재연결로 다시 열린 경우
+        netLog('신호 서버 재연결됨');
+        bannerShow('연결이 복구되었습니다 (코드 ' + S.code + ')', 'ok');
+        setTimeout(bannerHide, 3500);
+        updateConnLine();
+        return;
+      }
       opened = true;
+      hostSameTries = 0;
+      hostCodeTries = 0;
       try { sessionStorage.setItem(SS_ROOM, code); } catch (e) {}
       show('host');
       $('#h-code').textContent = code;
       $('#h-code2').textContent = code;
       makeQR();
       renderHost();
-      toast('방을 열었습니다. 코드 ' + code, 2600);
+      updateConnLine();
+      netLog('방 ' + code + ' 열림');
+      if (hostLastCode && hostLastCode !== code) {
+        bannerShow('방 코드가 ' + code + '(으)로 바뀌었습니다 — 학생들에게 새 QR을 보여 주세요', 'alert');
+        toast('코드가 바뀌었습니다: ' + code + ' — 새 QR을 보여 주세요', 7000);
+      } else if (recovering) {
+        bannerShow('연결이 복구되었습니다 (코드 ' + code + ')', 'ok');
+        setTimeout(bannerHide, 4000);
+      } else {
+        toast('방을 열었습니다. 코드 ' + code, 2600);
+      }
+      hostLastCode = code;
+      setTimeout(function () { S.hostRecovering = false; }, 5000);
+      S.dirty = true;
     });
 
     peer.on('error', function (err) {
-      console.warn('[peer]', err && err.type, err && err.message);
-      if (!opened && err && err.type === 'unavailable-id') {
-        // 이미 쓰이는 코드 → 새 코드로 재시도
-        try { peer.destroy(); } catch (e) {}
-        try { sessionStorage.removeItem(SS_ROOM); } catch (e) {}
-        setTimeout(function () { startHost(''); }, 120);
-        return;
+      const type = (err && err.type) || 'unknown';
+      netError('peer ' + type + (err && err.message ? ' · ' + String(err.message).slice(0, 60) : ''));
+      if (!opened) {
+        if (type === 'unavailable-id') {
+          clearTimeout(openTimer);
+          failed = true;
+          try { peer.destroy(); } catch (e) {}
+          if (S.peer === peer) S.peer = null;
+          // 같은 코드가 서버에 아직 남아 있을 수 있으니 두 번까지 같은 코드로 재시도
+          if (hostSameTries < 2) {
+            hostSameTries++;
+            setTimeout(function () { hostOpenPeer(code, true); }, 2500);
+          } else {
+            hostChangeCode();
+          }
+          return;
+        }
+        if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'timeout') {
+          hostPeerFailed(type);
+          return;
+        }
+        if (type === 'browser-incompatible' || type === 'invalid-id' || type === 'invalid-key') {
+          toast('이 브라우저에서는 연결을 시작할 수 없습니다.', 5000);
+          return;
+        }
       }
-      if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-        toast('연결 서버와 통신이 잠시 끊겼습니다. 자동으로 다시 연결합니다.', 3500);
+      if (type === 'network' || type === 'server-error' || type === 'socket-error') {
+        S.hostOnline = false;
+        updateConnLine();
+        startHostWatch();
       }
     });
 
     peer.on('disconnected', function () {
-      try { peer.reconnect(); } catch (e) {}
+      S.hostOnline = false;
+      if (opened) netError('신호 서버 연결 끊김');
+      updateConnLine();
+      bannerShow('연결이 끊겼습니다 — 복구 중…', 'warn');
+      try { peer.reconnect(); } catch (e) { hostRecoverNow('재연결 실패'); return; }
+      startHostWatch();
+    });
+
+    peer.on('close', function () {
+      if (!opened) return;
+      if (S.role !== 'host' || S.peer !== peer) return;
+      hostRecoverNow('피어 닫힘');
     });
 
     peer.on('connection', function (conn) {
+      netLog('참여자 접속 시도 · ' + conn.peer);
+      conn.on('open', function () { sampleRoute(conn); });
       conn.on('data', function (d) { handleHostData(conn, d); });
-      conn.on('close', function () { removePlayer(conn.peer); });
-      conn.on('error', function () { removePlayer(conn.peer); });
+      conn.on('close', function () { removePlayer(conn.peer, '연결 종료'); });
+      conn.on('error', function (e) {
+        netError('참여자 연결 오류 · ' + ((e && e.type) || 'unknown'));
+        removePlayer(conn.peer, '연결 오류');
+      });
     });
   }
 
-  function removePlayer(peerId) {
+  function startHostWatch() {
+    stopHostWatch();
+    hostWatchTimer = setInterval(hostWatchTick, HOST_WATCH_MS);
+  }
+  function stopHostWatch() {
+    if (hostWatchTimer) { clearInterval(hostWatchTimer); hostWatchTimer = null; }
+  }
+
+  /* 3초마다: 피어가 살아 있는지, 신호 서버에 붙어 있는지 확인하고 스스로 복구한다 */
+  function hostWatchTick() {
+    if (S.role !== 'host') { stopHostWatch(); return; }
+    const p = S.peer;
+    if (!p) { if (!hostRecoverBusy) hostRecoverNow('피어 없음'); return; }
+    if (p.destroyed) { hostRecoverNow('피어 파괴됨'); return; }
+    if (p.disconnected) {
+      S.hostMisses = (S.hostMisses || 0) + 1;
+      S.hostOnline = false;
+      updateConnLine();
+      netLog('신호 서버 재연결 시도 ' + S.hostMisses + '/3');
+      try { p.reconnect(); } catch (e) { hostRecoverNow('reconnect 예외'); return; }
+      if (S.hostMisses >= 3) hostRecoverNow('재연결 3회 실패');
+      return;
+    }
+    if (p.open) {
+      S.hostMisses = 0;
+      if (!S.hostOnline) {
+        S.hostOnline = true;
+        bannerShow('연결이 복구되었습니다', 'ok');
+        setTimeout(bannerHide, 3500);
+        updateConnLine();
+      }
+      if (now() - (S.lastRouteAt || 0) > 5000) {
+        S.lastRouteAt = now();
+        S.conns.forEach(function (c) { sampleRoute(c); });
+      }
+    }
+  }
+
+  /* 끊긴 피어를 버리고 같은 코드로 다시 등록 → 안 되면 새 코드로 재생성 */
+  function hostRecoverNow(why) {
+    if (S.role !== 'host' || hostRecoverBusy) return;
+    hostRecoverBusy = true;
+    S.hostOnline = false;
+    stopHostWatch();
+    bannerShow('연결이 끊겼습니다 — 복구 중…', 'warn');
+    netLog('진행자 복구 시작 · ' + why);
+    updateConnLine();
+    const oldPeer = S.peer;
+    S.peer = null;
+    try { if (oldPeer) oldPeer.destroy(); } catch (e) {}
+    if (S.players.size || S.conns.size) {
+      const gone = S.players.size;
+      S.players.clear();
+      S.conns.clear();
+      S.hostRecovering = true;
+      renderHost();
+      if (gone) netLog('기존 참여자 ' + gone + '명 연결 해제 — 자동 재입장 대기');
+    }
+    const wait = hostCodeTries >= 3 ? 10000 : 800;
+    if (hostCodeTries >= 3) {
+      netLog('재시도 한도 — 10초 뒤 다시 시도');
+      hostCodeTries = 0;
+    }
+    setTimeout(function () { hostOpenPeer(S.code, true); }, wait);
+  }
+
+  function hostChangeCode() {
+    if (S.role !== 'host') return;
+    const oldCode = S.code;
+    const code = genCode(4);
+    hostCodeTries++;
+    S.code = code;
+    S.players.clear();
+    S.conns.clear();
+    S.hostRecovering = true;
+    try { sessionStorage.setItem(SS_ROOM, code); } catch (e) {}
+    $('#h-code').textContent = code;
+    $('#h-code2').textContent = code;
+    makeQR();
+    renderHost();
+    S.dirty = true;
+    netError('코드 변경 ' + oldCode + ' → ' + code);
+    bannerShow('방 코드가 ' + code + '(으)로 바뀌었습니다 — 학생들에게 새 QR을 보여 주세요', 'alert');
+    hostSameTries = 0;
+    hostRecoverBusy = false;
+    holdOldCode(oldCode);
+    setTimeout(function () { hostOpenPeer(code, true); }, 500);
+  }
+
+  /* 이전 코드로 들어온 학생에게 '새 QR을 찍어 달라'고 알려 주는 임시 안내 피어 */
+  function holdOldCode(oldCode) {
+    if (!oldCode || oldCode === S.code || !window.Peer) return;
+    setTimeout(function () {
+      if (S.role !== 'host') return;
+      let alias;
+      try { alias = new Peer(hostPeerId(oldCode), peerOpts()); } catch (e) { return; }
+      alias.on('open', function () {
+        netLog('이전 코드 ' + oldCode + ' 안내 유지(90초)');
+        setTimeout(function () { try { alias.destroy(); } catch (e) {} }, 90000);
+      });
+      alias.on('error', function () { try { alias.destroy(); } catch (e) {} });
+      alias.on('connection', function (conn) {
+        conn.on('open', function () {
+          try { conn.send({ t: 'err', msg: '선생님이 방 코드를 새로 만들었어요. 화면에 보이는 새 QR을 다시 찍어 주세요.' }); } catch (e) {}
+          setTimeout(function () { try { conn.close(); } catch (e) {} }, 1500);
+        });
+      });
+    }, 1200);
+  }
+
+  function removePlayer(peerId, why) {
     if (!S.players.has(peerId)) return;
     const p = S.players.get(peerId);
     S.players.delete(peerId);
     S.conns.delete(peerId);
-    toast(p.name + ' 님이 나갔습니다');
+    if (why) netLog('나감 · ' + p.name + ' (' + why + ')');
+    if (!S.hostRecovering) toast(p.name + ' 님이 나갔습니다');
     broadcast(rosterMsg());
     S.dirty = true;
     renderHost();
+    updateConnLine();
   }
 
   function handleHostData(conn, d) {
@@ -2192,6 +2503,7 @@ function avSVG(value, opt) {
   function renderHost() {
     $('#h-code').textContent = S.code || '----';
     $('#h-code2').textContent = S.code || '----';
+    updateConnLine();
     renderQPreview();
     renderQList();
     $('#btn-ask').disabled = !S.questions.length || S.phase !== 'lobby';
@@ -2447,7 +2759,8 @@ function avSVG(value, opt) {
   /* ═══════════════════════════════════════════
      참여자
      ═══════════════════════════════════════════ */
-  function startStudent(code, name, avatar) {
+  function startStudent(code, name, avatar, opts) {
+    opts = opts || {};
     if (!window.Peer) {
       setJoinStatus('연결 프로그램을 불러오지 못했습니다. 새로고침해 주세요.', true);
       return;
@@ -2457,64 +2770,179 @@ function avSVG(value, opt) {
     S.myName = name;
     S.myAvatar = avatar;
     S.joined = false;
-    S.players = new Map();
+    if (!opts.keepTable) S.players = new Map();
     S.myN = null;
     S.me = { u: 0.5, v: 0.5 };
     S.moved = false;
     S.phase = 'lobby';
     S.revealSig = '';
-
+    S.lastTry = { code: code, name: name, avatar: avatar };
+    S.stuStartAt = Date.now();
+    S.stuNetTries = 0;
     setJoinStatus('방을 찾는 중…', false, 'busy');
     setJoinBusy(true);
+    showJoinRetry(false);
+    studentConnect(!!opts.reconnecting);
+  }
 
-    const peer = new Peer({ debug: 1 });
+  /* 한 번의 입장 시도. 실패하면 studentRetry가 이유에 따라 다시 부른다. */
+  function studentConnect(reconnecting) {
+    clearTimeout(S.joinTimer);
+    clearTimeout(S.stuRetryTimer);
+    if (S.peer) { try { S.peer.destroy(); } catch (e) {} S.peer = null; }
+    S.conn = null;
+    setJoinBusy(true);
+    showJoinRetry(false);
+    if (reconnecting && S.role === 'student') {
+      bannerShow('연결이 끊겼습니다 — 다시 연결하는 중…', 'warn');
+      setJoinStatus('다시 연결하는 중…', false, 'busy');
+    } else {
+      setJoinStatus('방을 찾는 중…', false, 'busy');
+    }
+
+    const t0 = S.lastTry || {};
+    const code = t0.code, name = t0.name, avatar = t0.avatar;
+    let peer;
+    try { peer = new Peer(peerOpts()); }
+    catch (e) { studentRetry('net', '연결을 시작하지 못했습니다.'); return; }
     S.peer = peer;
 
-    const fail = function (msg) {
-      if (S.joined) return;
+    let settled = false;
+    const settle = function (kind, msg) {
+      if (settled) return;
+      settled = true;
       clearTimeout(S.joinTimer);
-      setJoinBusy(false);
-      setJoinStatus(msg, true);
       try { peer.destroy(); } catch (e) {}
-      if (S.peer === peer) S.peer = null;
-      S.conn = null;
-      S.role = null;
+      if (S.peer === peer) { S.peer = null; S.conn = null; }
+      studentRetry(kind, msg);
     };
 
-    S.joinTimer = setTimeout(function () {
-      fail('응답이 없습니다. 방 코드를 확인하고 다시 시도해 주세요.');
-    }, 15000);
+    S.joinTimer = setTimeout(function () { settle('ice', '응답이 없습니다.'); }, 15000);
 
     peer.on('open', function () {
+      if (settled) return;
       const conn = peer.connect(hostPeerId(code), { reliable: true });
       S.conn = conn;
 
       conn.on('open', function () {
+        if (settled) return;
         try { conn.send({ t: 'join', name: name, avatar: avatar }); } catch (e) {}
       });
 
-      conn.on('data', function (d) { handleStudentData(d, fail); });
+      conn.on('data', function (d) {
+        handleStudentData(d, function (m) { settle('msg', m || '입장할 수 없습니다.'); });
+      });
 
       conn.on('close', function () {
-        if (!S.joined) { fail('방에 연결하지 못했습니다.'); return; }
-        if (S.role === 'student') studentLost();
+        if (settled) return;
+        settle(S.joined ? 'drop' : 'ice', '');
       });
 
       conn.on('error', function () {
-        if (!S.joined) fail('방에 연결하지 못했습니다. 코드를 확인해 주세요.');
+        if (settled) return;
+        settle(S.joined ? 'drop' : 'ice', '');
       });
     });
 
     peer.on('error', function (err) {
-      console.warn('[peer]', err && err.type, err && err.message);
-      if (err && err.type === 'peer-unavailable') {
-        fail('방을 찾을 수 없습니다. 코드를 다시 확인해 주세요.');
+      const type = (err && err.type) || 'unknown';
+      console.warn('[peer]', type, err && err.message);
+      if (settled) return;
+      if (type === 'peer-unavailable') {
+        settled = true;
+        clearTimeout(S.joinTimer);
+        try { peer.destroy(); } catch (e) {}
+        if (S.peer === peer) { S.peer = null; S.conn = null; }
+        studentRetry('unavailable', '');
         return;
       }
-      if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-        fail('연결 서버에 문제가 있습니다. 잠시 후 다시 시도해 주세요.');
+      if (type === 'browser-incompatible' || type === 'invalid-key') {
+        settle('msg', '이 브라우저에서는 연결을 시작할 수 없습니다. 다른 브라우저로 열어 주세요.');
+        return;
       }
+      settle('net', '');
     });
+
+    peer.on('disconnected', function () {
+      if (settled || S.joined) return;
+      netLog('참여자 신호 서버 끊김 — 재연결');
+      try { peer.reconnect(); } catch (e) {}
+    });
+  }
+
+  /* 실패 이유별 재시도 정책 */
+  function studentRetry(kind, msg) {
+    clearTimeout(S.joinTimer);
+    clearTimeout(S.stuRetryTimer);
+    const elapsed = Date.now() - (S.stuStartAt || Date.now());
+
+    if (kind === 'unavailable') {
+      /* ① 방을 찾을 수 없음 — 선생님 화면이 복구되거나 QR이 바뀌길 기다린다 */
+      if (elapsed < STU_LOOKUP_MS) {
+        setJoinBusy(true);
+        setJoinStatus('방을 찾는 중… 선생님 화면의 코드·QR이 맞는지 확인해 주세요.', false, 'busy');
+        S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, 3000);
+        return;
+      }
+      studentFail('방을 찾을 수 없습니다 (코드 ' + ((S.lastTry && S.lastTry.code) || '----') + '). 선생님 화면의 새 QR을 다시 찍어 주세요.');
+      return;
+    }
+
+    if (kind === 'msg') {
+      studentFail(msg || '입장할 수 없습니다.');
+      return;
+    }
+
+    if (kind === 'drop') {
+      /* ④ 입장 후 끊김 — 3초 간격으로 90초까지 재입장 */
+      S.joined = false;
+      const since = Date.now() - (S.stuDropAt || Date.now());
+      if (!S.stuDropAt) S.stuDropAt = Date.now();
+      if (since < STU_DROP_MS) {
+        bannerShow('연결이 끊겼습니다 — 다시 연결하는 중…', 'warn');
+        setJoinStatus('다시 연결하는 중…', false, 'busy');
+        S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, 3000);
+        return;
+      }
+      S.stuDropAt = 0;
+      studentFail('진행자와의 연결이 끊겼습니다. 다시 시도해 주세요.');
+      return;
+    }
+
+    /* ②③ 서버·네트워크·ICE 실패 — 2초, 4초 백오프로 최대 3회 */
+    S.stuNetTries = (S.stuNetTries || 0) + 1;
+    if (S.stuNetTries <= STU_NET_TRIES) {
+      const wait = S.stuNetTries === 1 ? 2000 : 4000;
+      setJoinBusy(true);
+      setJoinStatus('연결이 지연되어 다시 시도하는 중… (' + S.stuNetTries + '/' + STU_NET_TRIES + ')', false, 'busy');
+      S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, wait);
+      return;
+    }
+    studentFail('네트워크에서 연결이 차단된 것 같습니다. 와이파이를 끄고 LTE로 바꾸거나, 다른 와이파이로 다시 시도해 보세요.');
+  }
+
+  function showJoinRetry(on) {
+    const b = $('#btn-join-retry');
+    if (b) b.hidden = !on;
+  }
+
+  function studentFail(msg) {
+    clearTimeout(S.joinTimer);
+    clearTimeout(S.stuRetryTimer);
+    S.joined = false;
+    S.stuDropAt = 0;
+    try { if (S.peer) S.peer.destroy(); } catch (e) {}
+    S.peer = null;
+    S.conn = null;
+    setJoinBusy(false);
+    showJoinRetry(true);
+    setJoinStatus(msg, true);
+    bannerHide();
+    netError('입장 실패 · ' + msg);
+    S.role = null;
+    show('join');
+    const codeEl = $('#join-code');
+    if (codeEl && S.lastTry) codeEl.value = S.lastTry.code;
   }
 
   function setJoinStatus(msg, isErr, cls) {
@@ -2537,11 +2965,16 @@ function avSVG(value, opt) {
     if (d.t === 'you') {
       S.myN = d.n;
       S.joined = true;
+      S.stuDropAt = 0;
+      S.stuNetTries = 0;
       clearTimeout(S.joinTimer);
+      clearTimeout(S.stuRetryTimer);
       $('#s-me-name').textContent = S.myName;
       $('#s-me-avatar').innerHTML = avatarMarkup(S.myAvatar);
       setJoinStatus('');
       setJoinBusy(false);
+      showJoinRetry(false);
+      bannerHide();
       show('student');
       history.replaceState(null, '', location.pathname + '?room=' + S.code);
       S.lastScore = 0;
@@ -2905,12 +3338,19 @@ function avSVG(value, opt) {
   }
 
   function studentLost() {
-    toast('진행자와의 연결이 끊겼습니다. 다시 입장해 주세요.', 4000);
-    leaveStudent(false);
+    if (S.role !== 'student') return;
+    S.joined = false;
+    S.stuDropAt = Date.now();
+    bannerShow('연결이 끊겼습니다 — 다시 연결하는 중…', 'warn');
+    studentRetry('drop', '');
   }
 
   function leaveStudent(hard) {
     clearTimeout(S.joinTimer);
+    clearTimeout(S.stuRetryTimer);
+    S.stuDropAt = 0;
+    bannerHide();
+    showJoinRetry(false);
     S.joined = false;
     try { if (S.conn) S.conn.close(); } catch (e) {}
     try { if (S.peer) S.peer.destroy(); } catch (e) {}
@@ -3079,6 +3519,17 @@ function avSVG(value, opt) {
       try { localStorage.setItem(LS_NICK, name); } catch (er) {}
       startStudent(code, name, normalizeAvatar(S.pickAv));
     });
+    $('#btn-join-retry').addEventListener('click', function () {
+      const t = S.lastTry || {};
+      const codeEl = $('#join-code');
+      const code = String(t.code || (codeEl && codeEl.value) || '').trim().toUpperCase();
+      if (code.length < 4) { setJoinStatus('방 코드를 정확히 입력해 주세요.', true); return; }
+      const name = t.name || sanitizeName($('#join-name').value);
+      const avatar = t.avatar || normalizeAvatar(S.pickAv);
+      startStudent(code, name, avatar);
+    });
+    const nb = $('#net-banner');
+    if (nb) nb.addEventListener('click', bannerHide);
 
     /* 참여자 무대: 누르기 + 끌기로 이동 */
     const stageEl = stuArena.root;
@@ -3288,6 +3739,8 @@ function avSVG(value, opt) {
       if (!window.confirm('방을 닫을까요? 참여자 연결이 모두 끊깁니다.')) return;
       try { broadcast({ t: 'bye' }); } catch (e) {}
       S.role = null;
+      stopHostWatch();
+      bannerHide();
       try { sessionStorage.removeItem(SS_ROOM); } catch (e) {}
       setTimeout(function () {
         try { if (S.peer) S.peer.destroy(); } catch (e) {}

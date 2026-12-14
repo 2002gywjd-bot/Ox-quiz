@@ -1595,3 +1595,54 @@ body.host-big .sb-actions .btn { font-size: clamp(13px, .95vw, 17px); padding: c
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001s !important; transition-duration: .05s !important; }
 }
+
+/* ── 연결 배너 · 진행자 진단 줄 (v16) ── */
+.net-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 90;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -14px rgba(30, 27, 75, .6);
+  transform: translateY(-110%);
+  transition: transform .22s ease;
+}
+.net-banner.show { transform: translateY(0); }
+.net-banner.warn { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.net-banner.alert { background: linear-gradient(90deg, #e11d48, #be123c); font-size: 16px; }
+.net-banner.ok { background: linear-gradient(90deg, #059669, #0d9488); }
+body.locked:has(.net-banner.show) .host-top { padding-top: 46px; }
+
+.net-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, .72);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.net-line .ndot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, .16);
+  flex: none;
+}
+.net-line.bad { color: #b91c1c; background: #fef2f2; border-bottom-color: #fecaca; }
+.net-line.bad .ndot { background: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, .16); }
+
+#btn-join-retry { margin-top: 10px; }
+
+@media (max-width: 720px) {
+  .net-line { font-size: 11.5px; padding: 5px 12px 7px; }
+  .net-banner { font-size: 13.5px; padding: 10px 12px; }
+  .net-banner.alert { font-size: 14px; }
+}
