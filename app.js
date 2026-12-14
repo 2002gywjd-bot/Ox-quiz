@@ -2820,7 +2820,7 @@ function avSVG(value, opt) {
     S.conn = null;
     setJoinBusy(true);
     showJoinRetry(false);
-    if (reconnecting && S.role === 'student') {
+    if (reconnecting && S.role === 'student' && S.stuDropAt) {
       bannerShow('연결이 끊겼습니다 — 다시 연결하는 중…', 'warn');
       setJoinStatus('다시 연결하는 중…', false, 'busy');
     } else {
@@ -2868,7 +2868,7 @@ function avSVG(value, opt) {
         netLog('신호 서버 오류 · ' + type);
         try { peer.destroy(); } catch (e) {}
         S.stuPeer = null; S.peer = null;
-        studentRetry('net', '');
+        studentRetry('server', '');
       }
     });
 
@@ -2954,6 +2954,10 @@ function avSVG(value, opt) {
       setJoinBusy(true);
       setJoinStatus('연결이 지연되어 다시 시도하는 중… (' + S.stuNetTries + '/' + STU_NET_TRIES + ')', false, 'busy');
       S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, wait);
+      return;
+    }
+    if (kind === 'server') {
+      studentFail('연결 서버에 문제가 있습니다. 잠시 후 ‘다시 시도’를 눌러 주세요.');
       return;
     }
     studentFail('네트워크에서 연결이 차단된 것 같습니다. 와이파이를 끄고 LTE로 바꾸거나, 다른 와이파이로 다시 시도해 보세요.');
