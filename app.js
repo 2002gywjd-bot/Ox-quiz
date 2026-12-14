@@ -2798,17 +2798,25 @@ function avSVG(value, opt) {
     S.lastTry = { code: code, name: name, avatar: avatar };
     S.stuStartAt = Date.now();
     S.stuNetTries = 0;
+    S.stuLookupN = 0;
+    S.stuConnTry = 0;
+    S.stuDropAt = 0;
+    if (!opts.reconnecting) {
+      try { if (S.stuPeer) S.stuPeer.destroy(); } catch (e) {}
+      S.stuPeer = null;
+      S.peer = null;
+    }
     setJoinStatus('방을 찾는 중…', false, 'busy');
     setJoinBusy(true);
     showJoinRetry(false);
     studentConnect(!!opts.reconnecting);
   }
 
-  /* 한 번의 입장 시도. 실패하면 studentRetry가 이유에 따라 다시 부른다. */
+  /* 한 번의 입장 시도. 피어가 살아 있으면 버리지 않고 같은 피어로 다시 connect 한다
+     (새 피어를 계속 만들면 PeerJS 공개 서버가 IP 단위로 막는다). */
   function studentConnect(reconnecting) {
     clearTimeout(S.joinTimer);
     clearTimeout(S.stuRetryTimer);
-    if (S.peer) { try { S.peer.destroy(); } catch (e) {} S.peer = null; }
     S.conn = null;
     setJoinBusy(true);
     showJoinRetry(false);
@@ -2821,72 +2829,79 @@ function avSVG(value, opt) {
 
     const t0 = S.lastTry || {};
     const code = t0.code, name = t0.name, avatar = t0.avatar;
+
+    /* 살아 있는 피어가 있으면 그 피어로 바로 재시도 */
+    const live = S.stuPeer;
+    if (live && !live.destroyed && live.open) {
+      S.stuConnTry = (S.stuConnTry || 0) + 1;
+      netLog('방 찾기 재시도 ' + S.stuConnTry + ' (같은 피어)');
+      connectHost(live);
+      return;
+    }
+    if (live) { try { live.destroy(); } catch (e) {} }
+    S.stuPeer = null;
+
     let peer;
     try { peer = new Peer(peerOpts()); }
     catch (e) { studentRetry('net', '연결을 시작하지 못했습니다.'); return; }
     S.peer = peer;
-
-    let settled = false;
-    const settle = function (kind, msg) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(S.joinTimer);
-      try { peer.destroy(); } catch (e) {}
-      if (S.peer === peer) { S.peer = null; S.conn = null; }
-      studentRetry(kind, msg);
-    };
-
-    S.joinTimer = setTimeout(function () { settle('ice', '응답이 없습니다.'); }, 15000);
+    S.stuPeer = peer;
+    S.stuConnTry = 0;
 
     peer.on('open', function () {
-      if (settled) return;
-      const conn = peer.connect(hostPeerId(code), { reliable: true });
-      S.conn = conn;
-
-      conn.on('open', function () {
-        if (settled) return;
-        try { conn.send({ t: 'join', name: name, avatar: avatar }); } catch (e) {}
-      });
-
-      conn.on('data', function (d) {
-        handleStudentData(d, function (m) { settle('msg', m || '입장할 수 없습니다.'); });
-      });
-
-      conn.on('close', function () {
-        if (settled) return;
-        settle(S.joined ? 'drop' : 'ice', '');
-      });
-
-      conn.on('error', function () {
-        if (settled) return;
-        settle(S.joined ? 'drop' : 'ice', '');
-      });
+      netLog('신호 서버 연결됨');
+      connectHost(peer);
     });
 
     peer.on('error', function (err) {
       const type = (err && err.type) || 'unknown';
       console.warn('[peer]', type, err && err.message);
-      if (settled) return;
-      if (type === 'peer-unavailable') {
-        settled = true;
-        clearTimeout(S.joinTimer);
-        try { peer.destroy(); } catch (e) {}
-        if (S.peer === peer) { S.peer = null; S.conn = null; }
-        studentRetry('unavailable', '');
-        return;
-      }
+      if (peer !== S.stuPeer) return;
       if (type === 'browser-incompatible' || type === 'invalid-key') {
-        settle('msg', '이 브라우저에서는 연결을 시작할 수 없습니다. 다른 브라우저로 열어 주세요.');
+        try { peer.destroy(); } catch (e) {}
+        S.stuPeer = null; S.peer = null;
+        studentRetry('msg', '이 브라우저에서는 연결을 시작할 수 없습니다. 다른 브라우저로 열어 주세요.');
         return;
       }
-      settle('net', '');
+      if (type === 'peer-unavailable') { studentRetry('unavailable', ''); return; }
+      if (type === 'network' || type === 'server-error' || type === 'socket-error') {
+        netLog('신호 서버 오류 · ' + type);
+        try { peer.destroy(); } catch (e) {}
+        S.stuPeer = null; S.peer = null;
+        studentRetry('net', '');
+      }
     });
 
     peer.on('disconnected', function () {
-      if (settled || S.joined) return;
-      netLog('참여자 신호 서버 끊김 — 재연결');
+      if (!S.joined) netLog('참여자 신호 서버 끊김 — 재연결');
       try { peer.reconnect(); } catch (e) {}
     });
+
+    function connectHost(p) {
+      clearTimeout(S.joinTimer);
+      S.joinTimer = setTimeout(function () { studentRetry('ice', ''); }, 15000);
+      let conn;
+      try { conn = p.connect(hostPeerId(code), { reliable: true }); }
+      catch (e) { studentRetry('ice', ''); return; }
+      S.conn = conn;
+      let done = false;
+      const once = function (kind, msg) {
+        if (done) return;
+        done = true;
+        clearTimeout(S.joinTimer);
+        studentRetry(kind, msg);
+      };
+
+      conn.on('open', function () {
+        if (done) return;
+        try { conn.send({ t: 'join', name: name, avatar: avatar }); } catch (e) {}
+      });
+      conn.on('data', function (d) {
+        handleStudentData(d, function (m) { once('msg', m || '입장할 수 없습니다.'); });
+      });
+      conn.on('close', function () { once(S.joined ? 'drop' : 'ice', ''); });
+      conn.on('error', function () { once(S.joined ? 'drop' : 'ice', ''); });
+    }
   }
 
   /* 실패 이유별 재시도 정책 */
@@ -2898,9 +2913,13 @@ function avSVG(value, opt) {
     if (kind === 'unavailable') {
       /* ① 방을 찾을 수 없음 — 선생님 화면이 복구되거나 QR이 바뀌길 기다린다 */
       if (elapsed < STU_LOOKUP_MS) {
+        const gaps = [3000, 3000, 4000, 5000, 7000, 9000, 12000];
+        const n = S.stuLookupN = (S.stuLookupN || 0);
+        S.stuLookupN = n + 1;
+        const wait = gaps[Math.min(n, gaps.length - 1)];
         setJoinBusy(true);
         setJoinStatus('방을 찾는 중… 선생님 화면의 코드·QR이 맞는지 확인해 주세요.', false, 'busy');
-        S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, 3000);
+        S.stuRetryTimer = setTimeout(function () { studentConnect(true); }, wait);
         return;
       }
       studentFail('방을 찾을 수 없습니다 (코드 ' + ((S.lastTry && S.lastTry.code) || '----') + '). 선생님 화면의 새 QR을 다시 찍어 주세요.');
@@ -2950,7 +2969,11 @@ function avSVG(value, opt) {
     clearTimeout(S.stuRetryTimer);
     S.joined = false;
     S.stuDropAt = 0;
+    S.stuLookupN = 0;
+    S.stuConnTry = 0;
+    try { if (S.stuPeer) S.stuPeer.destroy(); } catch (e) {}
     try { if (S.peer) S.peer.destroy(); } catch (e) {}
+    S.stuPeer = null;
     S.peer = null;
     S.conn = null;
     setJoinBusy(false);
@@ -3368,11 +3391,15 @@ function avSVG(value, opt) {
     clearTimeout(S.joinTimer);
     clearTimeout(S.stuRetryTimer);
     S.stuDropAt = 0;
+    S.stuLookupN = 0;
+    S.stuConnTry = 0;
     bannerHide();
     showJoinRetry(false);
     S.joined = false;
     try { if (S.conn) S.conn.close(); } catch (e) {}
+    try { if (S.stuPeer) S.stuPeer.destroy(); } catch (e) {}
     try { if (S.peer) S.peer.destroy(); } catch (e) {}
+    S.stuPeer = null;
     S.peer = null;
     S.conn = null;
     S.role = null;
